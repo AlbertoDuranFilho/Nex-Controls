@@ -18,7 +18,7 @@ export default function ProductCard({ produto }: { produto: ProdutoPublico }) {
 
   return (
     <article className="group/cartao @container relative flex h-full flex-col overflow-hidden rounded-2xl border border-marca-cinza-200 bg-marca-branco shadow-sm transition duration-300 hover:-translate-y-1 hover:border-marca-cinza-300 hover:shadow-lg has-[.link-cartao:focus-visible]:ring-2 has-[.link-cartao:focus-visible]:ring-marca-preto has-[.link-cartao:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <div className="relative aspect-square overflow-hidden bg-marca-cinza-50">
+      <div className="relative aspect-square overflow-hidden border-b border-marca-cinza-100 bg-marca-branco">
         {img ? (
           <Image
             src={img.url}

@@ -35,7 +35,7 @@ export default function ProdutoDetalhe({ produto }: { produto: ProdutoPublico })
 
       <div className="mt-6 grid gap-8 md:grid-cols-2 lg:gap-14">
         <div>
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-marca-cinza-200 bg-marca-cinza-50">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-marca-cinza-200 bg-marca-branco">
             {imagemAtiva ? (
               <Image
                 src={imagemAtiva.url}
@@ -63,7 +63,7 @@ export default function ProdutoDetalhe({ produto }: { produto: ProdutoPublico })
                     type="button"
                     onClick={() => setImagemAtiva(img)}
                     aria-pressed={ativa}
-                    className={`relative size-20 shrink-0 overflow-hidden rounded-xl border bg-marca-cinza-50 transition duration-200 focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${
+                    className={`relative size-20 shrink-0 overflow-hidden rounded-xl border bg-marca-branco transition duration-200 focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${
                       ativa
                         ? "border-marca-preto ring-1 ring-marca-preto"
                         : "border-marca-cinza-200 hover:border-marca-cinza-400"

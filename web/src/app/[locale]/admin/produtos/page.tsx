@@ -50,7 +50,7 @@ export default async function ListaProdutosPage({ params, searchParams }: Props)
               </CelulaAdmin>
               <CelulaAdmin className="text-marca-preto">
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-marca-cinza-100 bg-marca-cinza-50">
+                  <span className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-marca-cinza-100 bg-marca-branco">
                     <Miniatura url={p.imagem} />
                   </span>
                   <span className="min-w-0 font-medium break-words">{p.nome}</span>

@@ -731,7 +731,7 @@ const estilos = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: raios.cartaoPequeno,
-    backgroundColor: cores.cinza50,
+    backgroundColor: cores.branco,
   },
   semImagem: { alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: cores.borda },
   remover: {

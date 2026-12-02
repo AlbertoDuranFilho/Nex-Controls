@@ -9,6 +9,7 @@ import { textos } from "@/constants/textos";
 import { Settings } from "lucide-react-native";
 import { AvisoCentral } from "@/components/ExigeLogin";
 import { ContagemCarrinhoProvider } from "@/lib/contagem-carrinho";
+import { marcar } from "@/lib/desempenho";
 import { SessaoProvider, useSessao } from "@/lib/sessao";
 import { CONFIGURACAO_AUSENTE } from "@/lib/supabase";
 
@@ -19,7 +20,9 @@ function Navegacao() {
 
   // Mantém a splash até ler a sessão salva (evita piscar "Entre para continuar").
   useEffect(() => {
-    if (!carregando) void SplashScreen.hideAsync().catch(() => {});
+    if (carregando) return;
+    marcar("abertura-pronta");
+    void SplashScreen.hideAsync().catch(() => {});
   }, [carregando]);
 
   // Sessão de admin restaurada foi desconectada: explica o porquê.

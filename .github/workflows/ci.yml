@@ -67,6 +67,16 @@ jobs:
         env:
           CI: "true"
 
+      # e2e/desempenho.spec.ts escreve a tabela no resumo do job e o JSON em test-results.
+      - name: Enviar relatorio de desempenho
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desempenho-site
+          path: web/test-results/desempenho.json
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Scan de segredos no build
         run: npm run check:secrets
         working-directory: web

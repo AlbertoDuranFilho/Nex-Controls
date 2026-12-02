@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Papel } from "./perfil";
+import { medir } from "./desempenho";
 import { useSessao } from "./sessao";
 import { supabase } from "./supabase";
 
@@ -42,7 +43,9 @@ export async function buscarPrecos(ids: readonly string[]): Promise<ResultadoPre
   const unicos = [...new Set(ids)];
   if (unicos.length === 0) return { ok: true, precos: new Map() };
   try {
-    const { data, error } = await supabase.rpc("precos_cliente", { p_produto_ids: unicos });
+    const { data, error } = await medir("precos", async () =>
+      supabase.rpc("precos_cliente", { p_produto_ids: unicos }),
+    );
     if (error) return { ok: false };
     return { ok: true, precos: mapaDePrecos(data) };
   } catch {

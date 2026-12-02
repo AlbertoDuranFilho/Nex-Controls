@@ -265,3 +265,25 @@ test("sem reduzir movimento o carrossel avança sozinho", async ({ page }) => {
   await page.mouse.move(0, 0);
   await expect(destaques(page).getByRole("heading", { name: `Auto B ${sufixo}` })).toBeVisible({ timeout: 9000 });
 });
+
+test("economia de dados: vídeo fica só no pôster, sem tocar", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+  });
+  await page.goto("/pt");
+  const video = page.locator("video");
+  await expect(video).toHaveAttribute("preload", "none");
+  await page.waitForTimeout(2500);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});
+
+test.describe("celular", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("vídeo começa sem preload e só toca depois do carregamento", async ({ page }) => {
+    await page.goto("/pt");
+    const video = page.locator("video");
+    await expect(video).toHaveAttribute("preload", "none");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused), { timeout: 10000 }).toBe(true);
+  });
+});

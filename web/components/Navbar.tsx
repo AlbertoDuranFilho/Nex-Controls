@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -74,7 +74,8 @@ export default function Navbar() {
     setOpenSAC(false);
   }, [pathname]);
 
-  useEffect(() => {
+  // Layout effect: lê a rolagem antes de pintar (recarregar a home já rolada não pisca transparente → branco).
+  useLayoutEffect(() => {
     if (!ehHome) return;
     setTemLancamentos(!!document.getElementById("lancamentos"));
     const ler = () => setNoTopo(window.scrollY < LIMITE_TOPO);

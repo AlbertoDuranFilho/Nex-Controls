@@ -87,7 +87,8 @@ export default function CarrosselBanners({ banners }: { banners: SlideCarrossel[
                 ativo ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
             >
-              <BannerSlide banner={b} prioridade={i === 0} />
+              {/* Sem prioridade: a faixa fica abaixo do topo (88svh); no celular disputaria o LCP. */}
+              <BannerSlide banner={b} />
             </div>
           );
         })}

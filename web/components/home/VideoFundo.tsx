@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const LARGURA_DESKTOP = "(min-width: 768px)";
 
 type ConexaoNavegador = { connection?: { saveData?: boolean } };
 
-// Vídeo do topo. O HTML do servidor vem sem autoplay e com preload="none" (só o pôster): o vídeo
-// nunca disputa banda com o LCP. No navegador:
+// Vídeo do topo, por cima do pôster (next/image em TopoVideo). O HTML do servidor vem sem autoplay,
+// com preload="none" e o vídeo invisível: ele só aparece quando de fato toca (sem pôster duplicado e
+// sem disputar banda com o LCP). No navegador:
 // - "reduzir movimento" ou economia de dados → fica só o pôster;
 // - computador (≥ 768 px) → toca logo;
 // - celular → só depois do `load` e de um momento ocioso.
 export default function VideoFundo() {
   const ref = useRef<HTMLVideoElement>(null);
+  const [tocando, setTocando] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
@@ -60,11 +62,13 @@ export default function VideoFundo() {
       playsInline
       loop
       preload="none"
-      poster="/videos/bg-video-poster.jpg"
       aria-hidden="true"
       tabIndex={-1}
+      onPlaying={() => setTocando(true)}
       // O arquivo tem faixas pretas embutidas (≈8% em cima e embaixo): a ampliação as tira do quadro.
-      className="absolute inset-0 size-full scale-[1.2] object-cover"
+      className={`absolute inset-0 size-full scale-[1.2] object-cover transition-opacity duration-700 motion-reduce:transition-none ${
+        tocando ? "opacity-100" : "opacity-0"
+      }`}
     >
       <source src="/videos/bg-video.webm" type="video/webm" />
     </video>

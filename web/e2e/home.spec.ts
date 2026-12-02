@@ -101,7 +101,11 @@ test("topo com vídeo, título e os dois botões, sem nenhum azul", async ({ pag
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver catálogo", exact: true })).toHaveAttribute("href", "/pt/catalogo");
   await expect(page.getByRole("link", { name: "Quero ser cliente" })).toHaveAttribute("href", "/pt#contato");
-  await expect(page.locator("video")).toHaveAttribute("poster", "/videos/bg-video-poster.jpg");
+  // Pôster como imagem responsiva (srcset do next/image), carregada com prioridade.
+  const poster = page.locator('section[aria-labelledby="titulo-topo"] img[src*="bg-video-poster"]');
+  await expect(poster).toHaveAttribute("srcset", /w=640/);
+  await expect(poster).not.toHaveAttribute("loading", "lazy");
+  await expect(page.locator('link[rel="preload"][as="image"][imagesrcset*="bg-video-poster"]')).toHaveCount(1);
   await expect(page.locator('[class*="blue-"],[class*="cyan-"],[class*="sky-"]')).toHaveCount(0);
 });
 
@@ -264,6 +268,23 @@ test("sem reduzir movimento o carrossel avança sozinho", async ({ page }) => {
   await page.goto("/pt");
   await page.mouse.move(0, 0);
   await expect(destaques(page).getByRole("heading", { name: `Auto B ${sufixo}` })).toBeVisible({ timeout: 9000 });
+});
+
+test("reCAPTCHA só carrega quando a pessoa usa o formulário de contato", async ({ page }) => {
+  await page.goto("/pt");
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(1500);
+  const scripts = page.locator('script[src*="recaptcha"]');
+  await expect(scripts).toHaveCount(0);
+  await expect(page.locator('iframe[src*="recaptcha"]')).toHaveCount(0);
+  // Com a chave configurada (no build), focar um campo injeta o widget; sem ela, nada muda.
+  await page.locator("section#contato").getByLabel("Nome completo").focus();
+  if (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY) {
+    await expect(page.locator('iframe[src*="recaptcha"]')).toHaveCount(1, { timeout: 15000 });
+    await expect(page.locator("section#contato").getByRole("button", { name: "Enviar" })).toBeDisabled();
+  } else {
+    await expect(page.locator("section#contato").getByRole("button", { name: "Enviar" })).toBeEnabled();
+  }
 });
 
 test("economia de dados: vídeo fica só no pôster, sem tocar", async ({ page }) => {

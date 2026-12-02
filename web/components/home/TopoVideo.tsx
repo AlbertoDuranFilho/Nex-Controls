@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowDown } from "lucide-react";
@@ -17,6 +18,15 @@ export default function TopoVideo({ locale }: { locale: string }) {
       aria-labelledby="titulo-topo"
       className="relative isolate flex min-h-[88svh] items-center justify-center overflow-hidden bg-marca-preto px-4 pt-24 pb-16 text-center text-marca-branco"
     >
+      {/* Pôster como imagem responsiva (LCP no tamanho certo); o vídeo aparece por cima quando toca. */}
+      <Image
+        src="/videos/bg-video-poster.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="scale-[1.2] object-cover"
+      />
       <VideoFundo />
       <div
         aria-hidden="true"

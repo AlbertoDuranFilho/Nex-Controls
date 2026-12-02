@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useAcao } from "@/lib/react/destravar-transicao";
-import ReCAPTCHA from "react-google-recaptcha";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { enviarContato, type EstadoContato } from "@/services/contato";
 
@@ -12,6 +12,13 @@ const inicial: EstadoContato = { estado: "idle" };
 // Sem a chave o componente do reCAPTCHA derruba a página inteira; nesse caso o
 // formulário segue protegido só pelo honeypot e pelo limite de envios.
 const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
+// O widget (e o script do Google, ~350 kB e ~700 ms de CPU no celular) só carrega quando a pessoa
+// começa a usar o formulário: nada disso pesa no carregamento da home.
+const ReCAPTCHA = dynamic(() => import("react-google-recaptcha"), {
+  ssr: false,
+  loading: () => <div className="h-[78px] w-[304px] animate-pulse rounded bg-marca-cinza-100 motion-reduce:animate-none" />,
+});
 
 const campo =
   "block w-full rounded-xl border border-marca-cinza-200 bg-marca-branco px-4 py-3 text-[15px] text-marca-preto " +
@@ -29,6 +36,11 @@ export default function ContactForm() {
   const [estado, acao, enviando] = useAcao(enviarContato, inicial);
   const [captchaDone, setCaptchaDone] = useState(!recaptchaSiteKey);
   const [fechado, setFechado] = useState<EstadoContato | null>(null);
+  // Primeiro foco/toque no formulário: monta o reCAPTCHA (o botão segue desabilitado até o token).
+  const [interagiu, setInteragiu] = useState(false);
+  const ativarCaptcha = () => {
+    if (recaptchaSiteKey && !interagiu) setInteragiu(true);
+  };
 
   const modalAberto = (estado.estado === "ok" || estado.estado === "erro") && fechado !== estado;
   const erros = estado.estado === "invalido" ? estado.erros : undefined;
@@ -46,7 +58,12 @@ export default function ContactForm() {
         </h2>
         <p className="mx-auto mt-4 max-w-md text-[15px] text-marca-cinza-600">{t("texto")}</p>
 
-        <form action={acao} className="mt-10 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
+        <form
+          action={acao}
+          onFocus={ativarCaptcha}
+          onPointerDown={ativarCaptcha}
+          className="mt-10 grid grid-cols-1 gap-3 text-left sm:grid-cols-2"
+        >
           <input
             type="text"
             name="nome"
@@ -101,7 +118,7 @@ export default function ContactForm() {
             </ul>
           )}
 
-          {recaptchaSiteKey && (
+          {recaptchaSiteKey && interagiu && (
             <div className="flex justify-center sm:col-span-2">
               <ReCAPTCHA sitekey={recaptchaSiteKey} onChange={(v: string | null) => setCaptchaDone(!!v)} />
             </div>

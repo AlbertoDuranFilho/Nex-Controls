@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ExternalLink,
+  GalleryHorizontal,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -127,6 +128,7 @@ export default function MenuAdmin({ locale, aguardando }: { locale: string; agua
     { href: `${base}/lojistas`, rotulo: "Clientes", icone: Users },
     { href: `${base}/produtos`, rotulo: "Produtos", icone: Package },
     { href: `${base}/cupons`, rotulo: "Cupons", icone: TicketPercent },
+    { href: `${base}/banners`, rotulo: "Banners", icone: GalleryHorizontal },
     { href: `${base}/pedidos`, rotulo: "Pedidos", icone: Receipt, contagem: aguardando > 0 ? aguardando : undefined },
   ];
 

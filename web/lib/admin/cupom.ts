@@ -1,5 +1,6 @@
 // Validação pura do formulário de cupom do painel admin (sem I/O).
 import { opcional, texto, UUID } from "@/lib/admin/formulario";
+import { lerData } from "@/lib/admin/datas";
 import { parseDecimal } from "@/lib/admin/produto";
 
 export type DadosCupom = {
@@ -17,21 +18,6 @@ export type DadosCupom = {
 export type ResultadoCupom = { ok: true; dados: DadosCupom } | { ok: false; erro: string };
 
 const CODIGO = /^[A-Z0-9_-]{3,30}$/;
-// America/Recife é UTC-3 o ano todo (sem horário de verão).
-const FUSO = "-03:00";
-
-// "2026-12-25" vira início do dia (ou fim, se `fim`); "2026-12-25T10:30" vira o minuto exato.
-function lerData(valor: string, fim: boolean): string | null | undefined {
-  if (!valor) return null;
-  let iso: string;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) iso = `${valor}T${fim ? "23:59:59" : "00:00:00"}${FUSO}`;
-  else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(valor)) {
-    iso = `${valor.length === 16 ? `${valor}:00` : valor}${FUSO}`;
-  } else return undefined;
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
-}
-
 // Data (YYYY-MM-DD) de Recife para um instante guardado; vazio se não houver.
 export function paraDataRecife(iso: string | null): string {
   if (!iso) return "";

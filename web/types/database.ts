@@ -51,6 +51,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"banners": {
+                  Row: {
+                    "ativo": boolean,"atualizado_em": string,"criado_em": string,"fim": string | null,"id": string,"imagem_url": string,"inicio": string,"link_url": string | null,"ordem": number,"textos": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"criado_em"?: string,"fim"?: string | null,"id"?: string,"imagem_url": string,"inicio"?: string,"link_url"?: string | null,"ordem"?: number,"textos": NonNullable<Json>
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"criado_em"?: string,"fim"?: string | null,"id"?: string,"imagem_url"?: string,"inicio"?: string,"link_url"?: string | null,"ordem"?: number,"textos"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"carrinho_itens": {
                   Row: {
                     "id": string,"lojista_id": string,"produto_id": string,"quantidade": number,"updated_at": string
@@ -338,6 +352,9 @@ isOneToOne: true
                            },
 "anonimizar_auth":
 { Args: { "email_anonimo": string,"uid": string }; Returns: undefined
+                           },
+"banner_textos_validos":
+{ Args: { "t": Json }; Returns: boolean
                            },
 "calcular_impostos":
 { Args: { "p_base": number,"p_indicador_ie": Database["public"]['Enums']["indicador_ie"],"p_uf_destino": string }; Returns: {

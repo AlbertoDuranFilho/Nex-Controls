@@ -192,12 +192,13 @@ describe("Carrinho", () => {
     expect(fetchFalso).not.toHaveBeenCalled();
   });
 
-  it("sem endereço: mensagem do site, link para cadastrar e botão desabilitado", async () => {
+  it("sem endereço: mensagem do site, link para cadastrar no app e botão desabilitado", async () => {
     simAtual = simulacao({ bloqueios: ["sem_endereco"] });
     await abrir();
     expect(screen.getByText(carrinhoSite.bloqueioSemEndereco)).toBeTruthy();
-    expect(screen.getByTestId("cadastrar-endereco")).toBeTruthy();
     expect(screen.getByTestId("gerar-pedido")).toBeDisabled();
+    await fireEvent.press(screen.getByTestId("cadastrar-endereco"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/endereco");
   });
 
   it("cupom inválido na simulação: mensagem do site e botão desabilitado", async () => {

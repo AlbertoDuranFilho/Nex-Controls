@@ -17,4 +17,3 @@ export const CAMINHO_EXCLUIR_CONTA = "/pt/excluir-conta";
 
 /** Área do Cliente no site (edição de dados e endereço nesta fase). */
 export const CAMINHO_AREA_CLIENTE = "/pt/cliente";
-export const CAMINHO_ENDERECO = "/pt/cliente/endereco";

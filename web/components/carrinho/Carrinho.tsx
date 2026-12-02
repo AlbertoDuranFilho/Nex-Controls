@@ -237,7 +237,7 @@ export default function Carrinho({
                   item.valido ? "border-marca-cinza-200" : "border-marca-cinza-300 border-dashed"
                 }`}
               >
-                <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-marca-cinza-100 bg-marca-cinza-50 sm:size-24">
+                <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-marca-cinza-100 bg-marca-branco sm:size-24">
                   {img ? (
                     <Image
                       src={img.url}

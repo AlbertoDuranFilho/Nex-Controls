@@ -104,7 +104,7 @@ const estilos = StyleSheet.create({
   pressionado: { opacity: 0.85 },
   imagem: {
     borderRadius: raios.cartaoPequeno,
-    backgroundColor: cores.cinza50,
+    backgroundColor: cores.branco,
   },
   semImagem: {
     alignItems: "center",

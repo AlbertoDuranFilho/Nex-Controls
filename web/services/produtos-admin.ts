@@ -17,6 +17,7 @@ export type ProdutoAdmin = {
   nome: string;
   slug: string;
   ativo: boolean;
+  lancamento: boolean;
   preco: number | null;
   destaque: string | null;
   compatibilidade: string | null;
@@ -36,7 +37,7 @@ export type ProdutoAdmin = {
   especificacoes: { nome: string; valor: string }[];
 };
 
-export type ProdutoResumo = Pick<ProdutoAdmin, "id" | "codigo" | "nome" | "ativo" | "preco"> & {
+export type ProdutoResumo = Pick<ProdutoAdmin, "id" | "codigo" | "nome" | "ativo" | "lancamento" | "preco"> & {
   /** URL da primeira imagem (miniatura na lista), se houver. */
   imagem: string | null;
 };
@@ -118,14 +119,14 @@ export async function listarProdutosAdmin(busca?: string): Promise<ProdutoResumo
   await exigirAdmin();
   let consulta = createAdminClient()
     .from("produtos")
-    .select("id, codigo, nome, ativo, produto_precos(preco), produto_imagens(url, ordem)")
+    .select("id, codigo, nome, ativo, lancamento, produto_precos(preco), produto_imagens(url, ordem)")
     .order("codigo", { ascending: true })
     .limit(300);
   const termo = sanitizarBusca(busca ?? "");
   if (termo) consulta = consulta.or(`codigo.ilike.%${termo}%,nome.ilike.%${termo}%`);
   const { data, error } = await consulta;
   if (error) throw new Error("Falha ao listar produtos.");
-  type Linha = Pick<LinhaProduto, "id" | "codigo" | "nome" | "ativo" | "produto_precos"> & {
+  type Linha = Pick<LinhaProduto, "id" | "codigo" | "nome" | "ativo" | "lancamento" | "produto_precos"> & {
     produto_imagens: { url: string; ordem: number }[];
   };
   return (data as unknown as Linha[]).map((l) => ({
@@ -133,6 +134,7 @@ export async function listarProdutosAdmin(busca?: string): Promise<ProdutoResumo
     codigo: l.codigo,
     nome: l.nome,
     ativo: l.ativo,
+    lancamento: l.lancamento,
     preco: precoDe(l.produto_precos),
     imagem: [...l.produto_imagens].sort((a, b) => a.ordem - b.ordem)[0]?.url ?? null,
   }));
@@ -155,6 +157,7 @@ export async function obterProdutoAdmin(id: string): Promise<ProdutoAdmin | null
     nome: l.nome,
     slug: l.slug,
     ativo: l.ativo,
+    lancamento: l.lancamento,
     preco: precoDe(l.produto_precos),
     destaque: l.destaque,
     compatibilidade: l.compatibilidade,

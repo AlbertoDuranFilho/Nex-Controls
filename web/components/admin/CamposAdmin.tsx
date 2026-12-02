@@ -125,11 +125,24 @@ export function AreaAdmin({
   );
 }
 
-export function CaixaSelecao({ name, defaultChecked, children }: { name: string; defaultChecked: boolean; children: ReactNode }) {
+export function CaixaSelecao({
+  name,
+  defaultChecked,
+  dica,
+  children,
+}: {
+  name: string;
+  defaultChecked: boolean;
+  dica?: string;
+  children: ReactNode;
+}) {
   return (
-    <label className="flex w-fit cursor-pointer items-center gap-3 rounded-xl border border-marca-cinza-200 bg-marca-cinza-50 px-4 py-3 text-sm font-medium text-marca-preto">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="size-4 accent-marca-preto" />
-      {children}
+    <label className="flex w-fit max-w-full cursor-pointer items-center gap-3 rounded-xl border border-marca-cinza-200 bg-marca-cinza-50 px-4 py-3 text-sm font-medium text-marca-preto">
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="size-4 shrink-0 accent-marca-preto" />
+      <span className="min-w-0">
+        {children}
+        {dica ? <span className="block text-xs font-normal text-marca-cinza-500">{dica}</span> : null}
+      </span>
     </label>
   );
 }

@@ -68,9 +68,16 @@ export default function FormProduto({ produto, locale }: { produto?: ProdutoAdmi
           <AreaAdmin id="descricao" label="Descrição" defaultValue={produto?.descricao} className="sm:col-span-2" />
           <AreaAdmin id="aplicacoes" label="Aplicações" defaultValue={produto?.aplicacoes} className="sm:col-span-2" />
         </div>
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap gap-3">
           <CaixaSelecao name="ativo" defaultChecked={produto?.ativo ?? true}>
             Produto ativo (visível no catálogo)
+          </CaixaSelecao>
+          <CaixaSelecao
+            name="lancamento"
+            defaultChecked={produto?.lancamento ?? false}
+            dica="Aparece em destaque na página inicial"
+          >
+            Lançamento
           </CaixaSelecao>
         </div>
       </CartaoConta>

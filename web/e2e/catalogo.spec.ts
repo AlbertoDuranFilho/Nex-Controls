@@ -44,6 +44,72 @@ test("visitante vê o produto na lista e nenhum preço", async ({ page }) => {
   await expect(page.locator("main")).not.toContainText("R$");
 });
 
+test("lançamento mostra o selo no cartão; produto comum não", async ({ page }) => {
+  const novo = `Placa Nova ${sufixo}`;
+  const comum = `Placa Comum ${sufixo}`;
+  await novoProduto({ codigo: `LN${sufixo}`, nome: novo, preco: 100, lancamento: true });
+  await novoProduto({ codigo: `LC${sufixo}`, nome: comum, preco: 100 });
+  await page.goto("/pt/catalogo");
+  const cartaoNovo = page.getByRole("article").filter({ hasText: novo });
+  await expect(cartaoNovo.getByText("Lançamento", { exact: true })).toBeVisible();
+  const cartaoComum = page.getByRole("article").filter({ hasText: comum });
+  await expect(cartaoComum).toBeVisible();
+  await expect(cartaoComum.getByText("Lançamento", { exact: true })).toHaveCount(0);
+});
+
+test("?lancamentos=1 mostra só lançamentos", async ({ page }) => {
+  const novo = `Placa Filtro Nova ${sufixo}`;
+  const comum = `Placa Filtro Comum ${sufixo}`;
+  await novoProduto({ codigo: `FN${sufixo}`, nome: novo, preco: 100, lancamento: true });
+  await novoProduto({ codigo: `FC${sufixo}`, nome: comum, preco: 100 });
+  await page.goto("/pt/catalogo?lancamentos=1");
+  await expect(page.getByText(novo)).toBeVisible();
+  await expect(page.getByText(comum)).toHaveCount(0);
+  await expect(page.getByLabel("Só lançamentos")).toBeChecked();
+});
+
+test("?q= já vem filtrado, com o campo de busca preenchido", async ({ page }) => {
+  const alvo = `Placa Alvo ${sufixo}`;
+  const outro = `Placa Outra ${sufixo}`;
+  await novoProduto({ codigo: `QA${sufixo}`, nome: alvo, preco: 100 });
+  await novoProduto({ codigo: `QB${sufixo}`, nome: outro, preco: 100 });
+  await page.goto(`/pt/catalogo?q=QA${sufixo}`);
+  await expect(page.getByLabel("Buscar produto")).toHaveValue(`QA${sufixo}`);
+  await expect(page.getByText(alvo)).toBeVisible();
+  await expect(page.getByText(outro)).toHaveCount(0);
+});
+
+for (const largura of [320, 360, 1280]) {
+  test(`selo de lançamento não cruza o código nem sai do cartão (${largura} px)`, async ({ page }) => {
+    const nome = `Placa Selo ${largura} ${sufixo}`;
+    await novoProduto({ codigo: `SL${largura}${sufixo}`, nome, preco: 100, lancamento: true });
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto(`/pt/catalogo?q=${encodeURIComponent(nome)}`);
+    const cartao = page.getByRole("article").filter({ hasText: nome });
+    const selo = cartao.getByText("Lançamento", { exact: true });
+    await expect(selo).toBeVisible();
+    const m = await cartao.evaluate((art) => {
+      const spans = [...art.querySelectorAll("span")];
+      const r = (el: Element) => el.getBoundingClientRect();
+      const codigo = spans.find((s) => s.textContent?.startsWith("SL"))!;
+      const selo = spans.find((s) => s.textContent === "Lançamento")!;
+      const nome = art.querySelector("h3")!;
+      const a = r(codigo), b = r(selo), c = r(art), n = r(nome);
+      const cruza = (x: DOMRect, y: DOMRect) => !(x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top);
+      return {
+        cruzaCodigo: cruza(a, b),
+        cruzaNome: cruza(b, n),
+        dentro: b.left >= c.left && b.right <= c.right,
+        pagina: document.documentElement.scrollWidth,
+      };
+    });
+    expect(m.cruzaCodigo).toBe(false);
+    expect(m.cruzaNome).toBe(false);
+    expect(m.dentro).toBe(true);
+    expect(m.pagina).toBeLessThanOrEqual(largura);
+  });
+}
+
 test("no celular (360 px, es) o botão de entrar do visitante cabe no cartão", async ({ page }) => {
   const nome = `Placa Estreita ${sufixo}`;
   await novoProduto({ codigo: `E${sufixo}`, nome, preco: 100 });

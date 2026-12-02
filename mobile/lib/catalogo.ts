@@ -16,12 +16,13 @@ export type ProdutoPublico = {
   descricao: string | null;
   aplicacoes: string | null;
   manual_url: string | null;
+  lancamento: boolean;
   imagens: ImagemProduto[];
   especificacoes: Especificacao[];
 };
 
 const COLUNAS =
-  "id, slug, codigo, nome, destaque, compatibilidade, descricao, aplicacoes, manual_url, " +
+  "id, slug, codigo, nome, destaque, compatibilidade, descricao, aplicacoes, manual_url, lancamento, " +
   "produto_imagens(url, alt, ordem), produto_especificacoes(nome, valor, ordem)";
 
 export type LinhaProduto = Omit<ProdutoPublico, "imagens" | "especificacoes"> & {

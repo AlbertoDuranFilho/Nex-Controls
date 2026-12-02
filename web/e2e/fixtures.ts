@@ -121,15 +121,16 @@ type DadosProduto = {
   manual_url?: string | null;
   especificacoes?: { nome: string; valor: string }[];
   ativo?: boolean;
+  lancamento?: boolean;
 };
 
 // Grava via service role (RLS ignorada). O slug vem do trigger; lê de volta.
 export async function criarProduto(dados: DadosProduto) {
   const db = admin();
-  const { codigo, nome, preco, manual_url = null, especificacoes = [], ativo = true } = dados;
+  const { codigo, nome, preco, manual_url = null, especificacoes = [], ativo = true, lancamento = false } = dados;
   const { data, error } = await db
     .from("produtos")
-    .insert({ codigo, nome, manual_url, ativo, slug: "" })
+    .insert({ codigo, nome, manual_url, ativo, lancamento, slug: "" })
     .select("id, slug")
     .single();
   if (error) throw error;

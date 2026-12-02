@@ -45,6 +45,8 @@
     "carrinho": "Cart",
     "unavailable": "Products unavailable at the moment. Please try again shortly.",
     "entrarParaVerPrecos": "Sign in to see prices",
+    "lancamento": "New release",
+    "filtroLancamentos": "New releases only",
     "sobConsultaCurto": "Price on request",
     "adicionarCurto": "Add",
     "adicionarProduto": "Add {nome} to cart",

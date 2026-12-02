@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import BuscaCatalogo from "@/components/catalogo/BuscaCatalogo";
+import BuscaCatalogo, { ListaCatalogo } from "@/components/catalogo/BuscaCatalogo";
 import EstadoVazio from "@/components/catalogo/EstadoVazio";
 import Trilha from "@/components/catalogo/Trilha";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
@@ -45,7 +46,11 @@ export default async function CatalogoPage({ params }: { params: Promise<{ local
         {produtos.length === 0 ? (
           <EstadoVazio titulo={t("unavailable")} />
         ) : (
-          <BuscaCatalogo produtos={produtos} />
+          // useSearchParams() em componente cliente exige Suspense para a página seguir estática (ISR).
+          // O fallback é a mesma lista, sem filtros, para o HTML estático já trazer os cartões.
+          <Suspense fallback={<ListaCatalogo produtos={produtos} />}>
+            <BuscaCatalogo produtos={produtos} />
+          </Suspense>
         )}
       </div>
     </div>

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, ImageOff, Lock, MessageCircle } from "lucide-react";
 import AdicionarAoCarrinho from "@/components/catalogo/AdicionarAoCarrinho";
 import { usePreco, ValorPreco } from "@/components/catalogo/PrecosCatalogo";
+import SeloLancamento from "@/components/catalogo/SeloLancamento";
 import Botao from "@/components/ui/Botao";
 import { imagemNaoOtimizada } from "@/lib/imagem";
 import type { ProdutoPublico } from "@/services/catalogo";
@@ -36,6 +37,7 @@ export default function ProductCard({ produto }: { produto: ProdutoPublico }) {
         <span className="absolute top-3 left-3 rounded-full bg-marca-branco px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide text-marca-preto shadow-sm ring-1 ring-marca-cinza-200">
           {produto.codigo}
         </span>
+        {produto.lancamento ? <SeloLancamento /> : null}
       </div>
 
       <div className="flex flex-1 flex-col border-t border-marca-cinza-100 p-3.5 sm:p-5">

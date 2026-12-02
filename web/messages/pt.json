@@ -45,6 +45,8 @@
     "carrinho": "Carrinho",
     "unavailable": "Produtos indisponíveis no momento. Tente novamente em alguns segundos.",
     "entrarParaVerPrecos": "Entre para ver preços",
+    "lancamento": "Lançamento",
+    "filtroLancamentos": "Só lançamentos",
     "sobConsultaCurto": "Sob consulta",
     "adicionarCurto": "Adicionar",
     "adicionarProduto": "Adicionar {nome} ao carrinho",

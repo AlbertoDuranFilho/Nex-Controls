@@ -27,7 +27,7 @@ begin
       return false;
     end if;
     for v_campo, v_limite in
-      select * from (values ('selo', 20), ('titulo', 80), ('texto', 160), ('link_rotulo', 30)) c(campo, limite)
+      select * from (values ('selo', 20), ('titulo', 80), ('texto', 160), ('link_rotulo', 30), ('imagem_alt', 200)) c(campo, limite)
     loop
       if jsonb_typeof(v_idioma->v_campo) not in ('string', 'null') and v_idioma ? v_campo then
         return false;
@@ -45,14 +45,14 @@ create table public.banners (
   id uuid primary key default gen_random_uuid(),
   textos jsonb not null check (public.banner_textos_validos(textos)),
   imagem_url text not null check (imagem_url ~ '^https://'),
-  link_url text check (link_url is null or link_url ~ '^(/[^/]|https://)'),
+  link_url text check (link_url is null or link_url ~ '^(/([^/\\]|$)|https://)'),
   ordem int not null default 0,
   ativo boolean not null default true,
   inicio timestamptz not null default now(),
   fim timestamptz,
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now(),
-  constraint banners_link_rotulo check (link_url is null or coalesce(textos->'pt'->>'link_rotulo', '') <> ''),
+  constraint banners_link_rotulo check (link_url is null or coalesce(btrim(textos->'pt'->>'link_rotulo'), '') <> ''),
   constraint banners_periodo check (fim is null or fim > inicio)
 );
 

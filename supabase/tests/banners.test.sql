@@ -1,6 +1,6 @@
 begin;
 \ir _helpers.psql
-select plan(25);
+select plan(29);
 
 select has_table('public', 'banners', 'tabela banners existe');
 
@@ -60,6 +60,16 @@ select throws_ok($$insert into banners (textos, imagem_url, inicio, fim) values 
   '23514', null, 'rejeita fim <= inicio');
 select throws_ok($$insert into banners (textos, imagem_url, link_url) values ('{"pt":{"titulo":"x","imagem_alt":"y"}}', 'https://x.com/h.jpg', '/pt/catalogo')$$,
   '23514', null, 'rejeita link sem link_rotulo');
+
+select lives_ok($$insert into banners (textos, imagem_url, link_url) values
+  ('{"pt":{"titulo":"x","imagem_alt":"y","link_rotulo":"Ver"}}', 'https://x.com/i.jpg', '/')$$,
+  'aceita link "/" sozinho');
+select throws_ok($$insert into banners (textos, imagem_url, link_url) values ('{"pt":{"titulo":"x","imagem_alt":"y","link_rotulo":"Ver"}}', 'https://x.com/h.jpg', '/\evil.com')$$,
+  '23514', null, 'rejeita link /\host');
+select throws_ok($$insert into banners (textos, imagem_url, link_url) values ('{"pt":{"titulo":"x","imagem_alt":"y","link_rotulo":"   "}}', 'https://x.com/h.jpg', '/pt/catalogo')$$,
+  '23514', null, 'rejeita link_rotulo só com espaços');
+select throws_ok($$insert into banners (textos, imagem_url) values (jsonb_build_object('pt', jsonb_build_object('titulo', 'x', 'imagem_alt', repeat('a', 201))), 'https://x.com/h.jpg')$$,
+  '23514', null, 'rejeita imagem_alt com 201 caracteres');
 
 select lives_ok($$update banners set ordem = 7 where ordem = 1$$, 'admin altera');
 select ok((select atualizado_em >= criado_em from banners where ordem = 7), 'atualizado_em mantido');

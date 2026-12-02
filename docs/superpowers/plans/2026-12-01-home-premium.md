@@ -168,3 +168,31 @@
   - `page.tsx`: `Promise.all([listarBannersVisiveis(locale), listarLancamentos(4), listarProdutosPublicos()])` cada um com `.catch` → vazio (como hoje).
 - [ ] **Step 4:** testes → PASS; `npm run lint && npx tsc --noEmit && npm test`; `npx playwright test` completo (nada antigo quebrou — `legal.spec.ts` usa links do rodapé). Lighthouse local da home (`npx lighthouse http://localhost:3000/pt --only-categories=performance --preset=desktop`) com nota ≥ 90 e CLS < 0,1; anotar o número no PR.
 - [ ] **Step 5: Commit** `:lipstick: feat: Nova página inicial premium (vídeo, banners, lançamentos, sobre, app)`.
+
+### Task 6: Métricas de desempenho (site e app)
+
+Pedido do usuário (2026-12-01): acompanhar tempo de carregamento e de resposta do site e do app para saber onde melhorar.
+
+**Files:**
+- Modify: `web/package.json`, `package-lock.json` (dependência `@vercel/speed-insights`; lockfile com `npx -y npm@10 install --package-lock-only --ignore-scripts`)
+- Modify: `web/src/app/[locale]/layout.tsx` (componente `<SpeedInsights />`)
+- Create: `web/e2e/desempenho.spec.ts`, `web/e2e/desempenho.ts` (coleta de métricas)
+- Modify: `.github/workflows/*.yml` do teste (publicar o relatório como artefato e no resumo do job)
+- Create: `mobile/lib/desempenho.ts` + `mobile/lib/__tests__/desempenho.test.ts`
+- Modify: `mobile/app/_layout.tsx` (marca "abertura pronta"), `mobile/lib/catalogo.ts`, `mobile/lib/precos.ts`, `mobile/lib/carrinho.ts` (medir chamadas ao Supabase)
+- Create: `docs/desempenho.md` (como ler as métricas e a linha de base medida)
+
+**Interfaces:**
+- Produces: `medir<T>(nome: string, fn: () => Promise<T>): Promise<T>` e `marcar(nome: string): void` em `mobile/lib/desempenho.ts`; `relatorioDesempenho(): { nome: string; ms: number }[]` (últimas 50 medições).
+
+- [ ] **Step 1: Testes falhando.**
+  - `desempenho.test.ts`: `medir("x", async () => 1)` devolve 1 e registra `{ nome: "x", ms ≥ 0 }`; erro dentro de `fn` é relançado e ainda registra a medição com nome `"x (erro)"`; guarda no máximo 50 itens.
+  - `desempenho.spec.ts` (Playwright, Chromium): para `/pt`, `/pt/catalogo` e uma página de produto, coleta TTFB (`performance.getEntriesByType('navigation')[0].responseStart`), FCP, LCP (PerformanceObserver `largest-contentful-paint`, `buffered: true`) e CLS (`layout-shift` sem `hadRecentInput`); grava `web/test-results/desempenho.json` e falha só acima de orçamentos generosos (LCP ≤ 4000 ms, CLS ≤ 0,1 em build de produção local), para pegar regressão grave sem ficar instável.
+- [ ] **Step 2:** rodar → FAIL (módulos inexistentes).
+- [ ] **Step 3: Implementar.**
+  - Site, usuários reais: `<SpeedInsights />` de `@vercel/speed-insights/next` no layout (mede LCP, INP, CLS, TTFB de quem visita; painel "Speed Insights" na Vercel — o usuário precisa ativar no projeto, anotar em `docs/desempenho.md`).
+  - CI: o job de testes roda `desempenho.spec.ts` e escreve uma tabela (página × TTFB/FCP/LCP/CLS) em `$GITHUB_STEP_SUMMARY`, para comparar PR a PR.
+  - App: `medir` em volta das consultas de catálogo, preços e carrinho; `marcar("abertura-pronta")` quando a sessão é lida (tempo desde o início do JS). Em desenvolvimento (`__DEV__`) cada medição vai para o console como `[desempenho] catalogo 182 ms`; em produção só fica em memória (sem enviar dados para fora).
+  - `docs/desempenho.md`: o que cada métrica significa em português simples, onde ver (Vercel, resumo do CI, console do Expo), e a **linha de base** medida agora (números do CI e do app no iPhone pelo Expo).
+- [ ] **Step 4:** testes → PASS; `npm run lint && npx tsc --noEmit`; `cd mobile && npx tsc --noEmit && npx jest`.
+- [ ] **Step 5: Commit** `:zap: feat: Métricas de desempenho no site (Speed Insights e CI) e no app`.

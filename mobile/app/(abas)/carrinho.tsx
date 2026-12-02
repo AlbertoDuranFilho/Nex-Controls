@@ -20,7 +20,6 @@ import { Stepper } from "@/components/Stepper";
 import { Botao } from "@/components/ui/Botao";
 import { Campo } from "@/components/ui/Campo";
 import { Selo } from "@/components/ui/Selo";
-import { CAMINHO_ENDERECO } from "@/constants/contato";
 import { ALVO_MINIMO, cores, espacos, fontes, raios, sombras } from "@/constants/tema";
 import { textos } from "@/constants/textos";
 import {
@@ -34,7 +33,6 @@ import {
   simularCarrinho,
 } from "@/lib/carrinho";
 import type { InfoItem, ItemSimulacao, Simulacao } from "@/lib/carrinho";
-import { abrirPaginaDoSite } from "@/lib/contato";
 import { somarQuantidades, useContagemCarrinho } from "@/lib/contagem-carrinho";
 import { mensagemBloqueio, mensagemCupom } from "@/lib/mensagens-carrinho";
 import { notificarPedidoEmSegundoPlano } from "@/lib/pedidos";
@@ -501,9 +499,7 @@ function ConteudoCarrinho() {
                   <Text style={estilos.bloqueioTexto}>{mensagemBloqueio(b)}</Text>
                   {b === "sem_endereco" ? (
                     <Pressable
-                      onPress={() =>
-                        void abrirPaginaDoSite(CAMINHO_ENDERECO).then(() => recalcular(cupomRef.current))
-                      }
+                      onPress={() => router.push("/endereco")}
                       accessibilityRole="link"
                       hitSlop={8}
                       style={[estilos.link, estilos.linkEndereco]}

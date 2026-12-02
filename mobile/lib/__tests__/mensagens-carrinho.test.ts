@@ -56,11 +56,11 @@ describe("mensagens de cupom (iguais ao site)", () => {
 });
 
 describe("textos do app copiados do site", () => {
+  // "precoUnitario" e "pedidos.historicoVazio" saíram do site no redesign: agora são só do app.
   it("textos fixos do carrinho são idênticos aos do site", () => {
     const iguais = [
       "vazio",
       "irCatalogo",
-      "precoUnitario",
       "remover",
       "itemInativo",
       "itemSemPreco",
@@ -101,6 +101,5 @@ describe("textos do app copiados do site", () => {
     expect(textos.pedidoConcluido.descricao).toBe(site.pedidos.confirmacao);
     expect(textos.pedidos.notaFiscal).toBe(site.pedidos.notaFiscal);
     expect(textos.pedidos.notaCancelada).toBe(site.pedidos.notaCancelada);
-    expect(textos.pedidos.historicoVazio).toBe(site.pedidos.historicoVazio);
   });
 });

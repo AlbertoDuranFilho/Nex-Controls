@@ -1,9 +1,10 @@
 import Constants from "expo-constants";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
 import {
   ChevronRight,
   ExternalLink,
+  Pencil,
   LogOut,
   MapPin,
   MessageCircle,
@@ -41,6 +42,7 @@ type Carga = { usuarioId: string; cadastro: MeuCadastro | null } | "erro" | null
 // pedido de exclusão (exigência da Google Play) e sair.
 function ConteudoConta() {
   const { email, usuarioId, lojistaAtivo, sair } = useSessao();
+  const router = useRouter();
   const [carga, setCarga] = useState<Carga>(null);
   const vivo = useRef(true);
 
@@ -171,6 +173,14 @@ function ConteudoConta() {
                 )}
               </View>
             </View>
+            <Botao
+              titulo={endereco ? t.editarEndereco : t.cadastrarEndereco}
+              icone={endereco ? Pencil : MapPin}
+              variante="contorno"
+              tamanho="compacto"
+              onPress={() => router.push("/endereco")}
+              testID="editar-endereco"
+            />
             <Text style={estilos.nota}>{t.editarNoSite}</Text>
             <Botao
               titulo={t.abrirSite}

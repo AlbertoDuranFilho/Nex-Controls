@@ -52,7 +52,8 @@ export default function BannerSlide({
             sizes="(min-width: 768px) 50vw, 100vw"
             priority={prioridade}
             unoptimized={imagemNaoOtimizada(imagem_url)}
-            className="object-contain p-4 md:p-6"
+            // multiply: foto de produto com fundo branco some no cinza do banner (como no esboço).
+            className="object-contain p-4 mix-blend-multiply md:p-6"
           />
         ) : null}
       </div>

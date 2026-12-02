@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Headset, House, LayoutGrid, Mail, Menu, MessageSquare, X } from "lucide-react";
+import { Check, Headset, House, Info, LayoutGrid, Mail, Menu, MessageSquare, Smartphone, Sparkles, X } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import MenuUsuario from "./MenuUsuario";
 import IconeCarrinho from "./carrinho/IconeCarrinho";
@@ -22,9 +22,21 @@ const linkTopo =
   "rounded-xl px-3.5 py-2 text-[15px] font-medium text-marca-cinza-700 transition-colors duration-150 " +
   "hover:bg-marca-cinza-100 hover:text-marca-preto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-preto motion-reduce:transition-none";
 
+// Sobre o vídeo do topo da home (cabeçalho transparente).
+const linkTopoClaro =
+  "rounded-xl px-3 py-2 text-[15px] font-medium text-marca-cinza-200 transition-colors duration-150 " +
+  "hover:bg-marca-branco/10 hover:text-marca-branco focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-branco motion-reduce:transition-none";
+
 const botaoIcone =
   "grid size-11 shrink-0 place-items-center rounded-xl text-marca-preto transition-colors duration-150 hover:bg-marca-cinza-100 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-preto motion-reduce:transition-none";
+
+const botaoIconeClaro =
+  "grid size-11 shrink-0 place-items-center rounded-xl text-marca-branco transition-colors duration-150 hover:bg-marca-branco/10 " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-branco motion-reduce:transition-none";
+
+// Até onde (px de rolagem) o cabeçalho da home fica transparente sobre o vídeo.
+const LIMITE_TOPO = 80;
 
 export default function Navbar() {
   const router = useRouter();
@@ -33,6 +45,12 @@ export default function Navbar() {
   const locale = useLocale();
 
   const currentLocale = pathname.split("/")[1] || "pt";
+  const ehHome = pathname === `/${locale}` || pathname === `/${locale}/`;
+
+  // Home: transparente enquanto a página está no topo (HTML do servidor já sai transparente).
+  const [noTopo, setNoTopo] = useState(true);
+  // O link "Lançamentos" só existe se a home renderizou a seção (sem lançamentos ela some).
+  const [temLancamentos, setTemLancamentos] = useState(false);
 
   // estado dropdown SAC
   const [openSAC, setOpenSAC] = useState(false);
@@ -55,6 +73,15 @@ export default function Navbar() {
     setMenuOpen(false);
     setOpenSAC(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!ehHome) return;
+    setTemLancamentos(!!document.getElementById("lancamentos"));
+    const ler = () => setNoTopo(window.scrollY < LIMITE_TOPO);
+    ler();
+    window.addEventListener("scroll", ler, { passive: true });
+    return () => window.removeEventListener("scroll", ler);
+  }, [ehHome, pathname]);
 
   // SAC fecha com clique fora ou Esc.
   useEffect(() => {
@@ -94,28 +121,52 @@ export default function Navbar() {
   // Admin (barra lateral própria) e login (logo e "Voltar ao site") ficam sem o topo; depois dos hooks.
   if (semTopoDoSite(pathname)) return null;
 
-  const links = [
-    { href: `/${locale}`, rotulo: t("home"), icone: House },
-    { href: `/${locale}/catalogo`, rotulo: t("catalog"), icone: LayoutGrid },
-    { href: `/${locale}#contato`, rotulo: t("contact"), icone: MessageSquare },
-  ];
+  // Na home os itens levam às seções (âncoras); nas outras páginas, o menu de sempre.
+  const links = ehHome
+    ? [
+        { href: `/${locale}/catalogo`, rotulo: t("catalog"), icone: LayoutGrid },
+        ...(temLancamentos ? [{ href: "#lancamentos", rotulo: t("lancamentos"), icone: Sparkles }] : []),
+        { href: "#app", rotulo: t("app"), icone: Smartphone },
+        { href: "#sobre", rotulo: t("sobre"), icone: Info },
+        { href: "#contato", rotulo: t("contact"), icone: MessageSquare },
+      ]
+    : [
+        { href: `/${locale}`, rotulo: t("home"), icone: House },
+        { href: `/${locale}/catalogo`, rotulo: t("catalog"), icone: LayoutGrid },
+        { href: `/${locale}#contato`, rotulo: t("contact"), icone: MessageSquare },
+      ];
+
+  const claro = ehHome && noTopo && !menuOpen;
 
   return (
-    <nav className="fixed top-0 left-0 z-50 w-full border-b border-marca-cinza-200/80 bg-marca-branco/95 py-2 shadow-[0_1px_12px_rgb(0_0_0/0.04)] backdrop-blur supports-[backdrop-filter]:bg-marca-branco/85">
+    <nav
+      className={`fixed top-0 left-0 z-50 w-full border-b py-2 transition-[background-color,border-color,box-shadow] duration-300 motion-reduce:transition-none ${
+        claro
+          ? "border-transparent bg-transparent"
+          : "border-marca-cinza-200/80 bg-marca-branco/95 shadow-[0_1px_12px_rgb(0_0_0/0.04)] backdrop-blur supports-[backdrop-filter]:bg-marca-branco/85"
+      }`}
+    >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* LOGO */}
         <Link
           href={"/"}
-          className="shrink-0 rounded-xl focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:outline-none"
+          className={`shrink-0 rounded-xl focus-visible:ring-2 focus-visible:outline-none ${claro ? "focus-visible:ring-marca-branco" : "focus-visible:ring-marca-preto"}`}
         >
-          <Image src="/images/logo.png" alt="Nex Controls" width={160} height={60} className="h-auto w-32 object-contain sm:w-40" />
+          <Image
+            src="/images/logo.png"
+            alt="Nex Controls"
+            width={160}
+            height={60}
+            priority={ehHome}
+            className={`h-auto w-32 object-contain transition-[filter] duration-300 motion-reduce:transition-none sm:w-40 ${claro ? "brightness-0 invert" : ""}`}
+          />
         </Link>
 
         {/* LINKS centrais */}
-        <ul className="hidden items-center gap-0.5 md:flex lg:gap-1">
+        <ul className={`hidden items-center gap-0.5 ${ehHome ? "lg:flex" : "md:flex lg:gap-1"}`}>
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className={linkTopo}>
+              <Link href={l.href} className={claro ? linkTopoClaro : linkTopo}>
                 {l.rotulo}
               </Link>
             </li>
@@ -124,7 +175,7 @@ export default function Navbar() {
 
         {/* UTILITÁRIOS à direita */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="hidden items-center gap-2 md:flex">
+          <div className={`hidden items-center gap-2 ${ehHome ? "lg:flex" : "md:flex"}`}>
             {/* SAC com dropdown */}
             <div
               ref={sacRef}
@@ -139,8 +190,10 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setOpenSAC(!openSAC)}
                 aria-expanded={openSAC}
-                className={`flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-marca-preto transition-colors duration-150 hover:bg-marca-cinza-100 focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:outline-none motion-reduce:transition-none ${
-                  openSAC ? "bg-marca-cinza-100" : ""
+                className={`flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none ${
+                  claro
+                    ? "text-marca-branco hover:bg-marca-branco/10 focus-visible:ring-marca-branco"
+                    : `text-marca-preto hover:bg-marca-cinza-100 focus-visible:ring-marca-preto ${openSAC ? "bg-marca-cinza-100" : ""}`
                 }`}
               >
                 <Headset aria-hidden className="size-[18px]" strokeWidth={1.75} />
@@ -161,17 +214,23 @@ export default function Navbar() {
               )}
             </div>
 
-            <LanguageSwitcher />
+            <LanguageSwitcher globo={ehHome} claro={claro} />
           </div>
 
-          <IconeCarrinho />
+          <IconeCarrinho claro={claro} />
 
-          <div className="hidden md:block">
-            <MenuUsuario />
+          <div className={`hidden ${ehHome ? "lg:block" : "md:block"}`}>
+            <MenuUsuario claro={claro} />
           </div>
 
           {/* Botão Hamburguer Mobile */}
-          <button type="button" onClick={() => setMenuOpen(true)} aria-label={t("abrirMenu")} aria-expanded={menuOpen} className={`${botaoIcone} md:hidden`}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t("abrirMenu")}
+            aria-expanded={menuOpen}
+            className={`${claro ? botaoIconeClaro : botaoIcone} ${ehHome ? "lg:hidden" : "md:hidden"}`}
+          >
             <Menu aria-hidden className="size-6" strokeWidth={1.75} />
           </button>
         </div>
@@ -179,7 +238,7 @@ export default function Navbar() {
 
       {/* Drawer Mobile */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 h-dvh md:hidden">
+        <div className={`fixed inset-0 z-50 h-dvh ${ehHome ? "lg:hidden" : "md:hidden"}`}>
           <div aria-hidden="true" className="absolute inset-0 bg-marca-preto/40" onClick={closeMenu} />
 
           <div

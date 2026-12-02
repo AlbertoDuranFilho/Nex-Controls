@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { consultaNoIdioma } from "@/lib/consulta-idioma";
 
 const langs = [
@@ -12,7 +12,16 @@ const langs = [
   { code: "es", name: "Español", flag: "/flags/es.png" },
 ];
 
-export default function LanguageSwitcher({ acima = false }: { acima?: boolean }) {
+// `globo`: visual da home (globo + "PT ▾", sem bandeira). `claro`: texto branco, sobre o vídeo do topo.
+export default function LanguageSwitcher({
+  acima = false,
+  globo = false,
+  claro = false,
+}: {
+  acima?: boolean;
+  globo?: boolean;
+  claro?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const currentLocale = pathname.split("/")[1] || "pt";
@@ -51,15 +60,30 @@ export default function LanguageSwitcher({ acima = false }: { acima?: boolean })
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={selectedLang.name}
-        className={`flex h-11 items-center gap-2 rounded-xl border px-3 text-sm font-medium text-marca-preto transition duration-150 hover:border-marca-cinza-300 hover:bg-marca-cinza-50 focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:outline-none motion-reduce:transition-none ${
-          open ? "border-marca-cinza-300 bg-marca-cinza-50" : "border-marca-cinza-200"
+        className={`flex h-11 items-center rounded-xl px-3 text-sm font-medium transition duration-150 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none ${
+          !globo
+            ? `gap-2 border text-marca-preto hover:border-marca-cinza-300 hover:bg-marca-cinza-50 focus-visible:ring-marca-preto ${
+                open ? "border-marca-cinza-300 bg-marca-cinza-50" : "border-marca-cinza-200"
+              }`
+            : claro
+              ? "gap-1.5 text-marca-branco hover:bg-marca-branco/10 focus-visible:ring-marca-branco"
+              : `gap-1.5 text-marca-preto hover:bg-marca-cinza-100 focus-visible:ring-marca-preto ${open ? "bg-marca-cinza-100" : ""}`
         }`}
       >
-        <Image src={selectedLang.flag} alt={selectedLang.name} width={20} height={20} className="rounded-full" />
-        <span className="hidden xl:inline">{selectedLang.name}</span>
+        {globo ? (
+          <>
+            <Globe aria-hidden className="size-[18px]" strokeWidth={1.75} />
+            {selectedLang.code.toUpperCase()}
+          </>
+        ) : (
+          <>
+            <Image src={selectedLang.flag} alt={selectedLang.name} width={20} height={20} className="rounded-full" />
+            <span className="hidden xl:inline">{selectedLang.name}</span>
+          </>
+        )}
         <ChevronDown
           aria-hidden
-          className={`size-4 text-marca-cinza-500 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          className={`transition-transform duration-200 motion-reduce:transition-none ${globo ? "size-3.5 opacity-70" : "size-4 text-marca-cinza-500"} ${open ? "rotate-180" : ""}`}
         />
       </button>
 

@@ -10,20 +10,78 @@
     "fecharMenu": "Close menu",
     "atendimento": "Customer service",
     "idioma": "Language",
-    "menuPrincipal": "Main menu"
+    "menuPrincipal": "Main menu",
+    "lancamentos": "New releases",
+    "app": "App",
+    "sobre": "About Nex"
   },
   "home": {
-    "headline": "Technology in Every Detail",
-    "subtitle": "Turning ideas into circuits",
-    "cta": "Get in Touch",
-    "appBanner": {
-      "title": "Download our App",
-      "description": "Access our catalog directly from your phone"
+    "topo": {
+      "rotulo": "Nex Controls do Brasil",
+      "titulo1": "Control.",
+      "titulo2": "In every detail.",
+      "subtitulo": "Electronic boards for home appliances, with factory quality.",
+      "verCatalogo": "See catalog",
+      "queroSerCliente": "Become a customer",
+      "rolar": "Scroll"
+    },
+    "banners": {
+      "rotulo": "Highlights",
+      "carrossel": "carousel",
+      "slide": "highlight",
+      "posicao": "{n} of {total}",
+      "anterior": "Previous",
+      "proximo": "Next",
+      "irPara": "Go to highlight {n}"
+    },
+    "lancamentos": {
+      "rotulo": "New releases",
+      "titulo1": "What's",
+      "titulo2": "new at Nex.",
+      "verTodos": "See all"
+    },
+    "catalogo": {
+      "rotulo": "Catalog",
+      "titulo1": "Find the board",
+      "titulo2": "by code or model.",
+      "buscaPlaceholder": "E.g.: BWL11, W10301604, NX 4500…",
+      "buscar": "Search"
+    },
+    "sobre": {
+      "rotulo": "About Nex",
+      "titulo1": "Quality technicians",
+      "titulo2": "feel at the workbench.",
+      "itens": {
+        "protegidas": {
+          "titulo": "Protected boards",
+          "texto": "Resin coating against moisture, dirt and small insects."
+        },
+        "bivolt": {
+          "titulo": "Automatic dual voltage",
+          "texto": "From 90 V to 240 V, 50/60 Hz, no selector switch."
+        },
+        "paises": {
+          "titulo": "10+ countries",
+          "texto": "where we export to."
+        },
+        "suporte": {
+          "titulo": "Technical support",
+          "texto": "Talk directly to the Nex team."
+        }
+      }
+    },
+    "app": {
+      "rotulo": "Nex Controls App",
+      "titulo1": "Your catalog and your orders",
+      "titulo2": "in your pocket.",
+      "texto": "Your account's prices, cart and order tracking.",
+      "emBreve": "Coming soon to the stores",
+      "googlePlayPequeno": "Get it on",
+      "googlePlay": "Google Play",
+      "appStorePequeno": "Download on the",
+      "appStore": "App Store",
+      "celularAlt": "Nex Controls app splash screen"
     }
-  },
-  "about": {
-    "title": "About Us",
-    "description": "We are specialists in electronic boards and equipment, offering high-quality solutions for our clients. Our mission is to innovate and ensure excellence in every product delivered, focusing on durability and performance."
   },
   "catalog": {
     "title": "Product Catalog",
@@ -72,7 +130,10 @@
     "avisoInativoLink": "Contact Nex to unlock prices."
   },
   "contact": {
-    "title": "Sign up and receive first-hand the best offers, promotions, and launches of our products",
+    "rotulo": "Become a Nex customer",
+    "titulo1": "Shall we",
+    "titulo2": "talk?",
+    "texto": "Retailers and wholesalers: request your registration and get access to prices.",
     "form": {
       "name": "Full name",
       "email": "Email",
@@ -80,9 +141,9 @@
       "message": "Message",
       "submit": "Send"
     },
-    "successTitle": "✅ Sent successfully!",
+    "successTitle": "Sent successfully!",
+    "errorTitle": "Sending failed",
     "successMessage": "We have received your message and will contact you soon.",
-    "errorTitle": "❌ Sending failed",
     "errorMessage": "There was a problem sending your message. Please try again.",
     "okButton": "Ok",
     "errors": {
@@ -104,29 +165,6 @@
       "specifications": "Technical Specifications",
       "applications": "Applied products list"
     }
-  },
-  "banners": {
-    "app": {
-      "title": "Technology",
-      "headline": "Our App",
-      "description": "Access manuals and more resources",
-      "googlePlayAlt": "Available on Google Play",
-      "appStoreAlt": "Available on the App Store"
-    },
-    "social": {
-      "title": "Social and Environmental Responsibility",
-      "description": "Nex Controls operates with social responsibility by minimizing impacts on society and the environment. Committed to sustainability, our factory uses solar panels."
-    }
-  },
-  "infoBanner": {
-    "appTitle": "Application",
-    "appSubtitle": "Download our App",
-    "exportTitle": "We Export",
-    "exportSubtitle": "To over 10 countries",
-    "supportTitle": "Support",
-    "supportSubtitle": "Get in touch",
-    "secureTitle": "Secure Site",
-    "secureSubtitle": "Your data is protected"
   },
   "login": {
     "title": "Client Area",

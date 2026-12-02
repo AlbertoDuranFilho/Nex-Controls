@@ -1,66 +1,63 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { listarProdutosPublicos } from "@/services/catalogo"
-import ContactForm from "@/components/ContactForm"
-import InfoBanner from "@/components/InfoBanner"
-import PromosSection from "@/components/PromosSection"
-import CatalogoSection from '@/components/CatalogoSection'
+import { setRequestLocale } from "next-intl/server";
+import ContactForm from "@/components/ContactForm";
+import PrecosCatalogo from "@/components/catalogo/PrecosCatalogo";
+import CarrosselBanners from "@/components/home/CarrosselBanners";
+import SecaoApp from "@/components/home/SecaoApp";
+import SecaoCatalogo from "@/components/home/SecaoCatalogo";
+import SecaoLancamentos from "@/components/home/SecaoLancamentos";
+import SecaoSobre from "@/components/home/SecaoSobre";
+import TopoVideo from "@/components/home/TopoVideo";
+import { listarBannersVisiveis, localizarLink } from "@/services/banners";
+import { listarLancamentos, listarProdutosPublicos } from "@/services/catalogo";
 
-export const revalidate = 3600
+// Banners têm período (início/fim): 5 min no máximo de atraso; o admin revalida na hora ao salvar.
+export const revalidate = 300;
+
+// Cartões do catálogo mostrados na home (o resto fica em "Ver catálogo completo").
+const DESTAQUES = 8;
+
+function vazio(rotulo: string) {
+  return (e: unknown): never[] => {
+    console.error(`Falha ao carregar ${rotulo} da home:`, e);
+    return [];
+  };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  // A home não pode cair por causa do catálogo: sem produtos, mostra o aviso.
-  const produtos = await listarProdutosPublicos().catch((e) => {
-    console.error("Falha ao carregar o catálogo da home:", e);
-    return [];
-  });
-  const t = await getTranslations();
+  // A home nunca cai por causa de banner, lançamento ou catálogo: cada um vira lista vazia.
+  const [banners, lancamentos, todos] = await Promise.all([
+    listarBannersVisiveis(locale).catch(vazio("os banners")),
+    listarLancamentos(4).catch(vazio("os lançamentos")),
+    listarProdutosPublicos().catch(vazio("o catálogo")),
+  ]);
+  const produtos = todos.slice(0, DESTAQUES);
+
+  const slides = banners.map((b) => ({
+    id: b.id,
+    selo: b.selo ?? "",
+    titulo: b.titulo,
+    texto: b.texto ?? "",
+    link_rotulo: b.link_rotulo ?? "",
+    link_url: localizarLink(b.link_url, locale),
+    imagem_url: b.imagem_url,
+    imagem_alt: b.imagem_alt,
+  }));
+  // Um só provedor de preços para lançamentos e catálogo (uma consulta para o lojista logado).
+  const ids = [...new Set([...lancamentos, ...produtos].map((p) => p.id))];
 
   return (
     <>
-      {/* Home */}
-      <section id="home" className="h-[80vh] relative flex items-center justify-center text-center text-white overflow-hidden">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover z-0">
-
-          <source src="/videos/bg-video.webm" type="video/webm" />
-
-        </video>
-
-        <div className="absolute inset-0 bg-black opacity-70 z-10"></div>
-
-        <div className="relative z-20 max-w-4xl px-6">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4">
-            {t('home.headline')}
-          </h1>
-          <p className="text-lg md:text-xl mb-8">
-            {t('home.subtitle')}
-          </p>
-          <a
-            href="#contato"
-            className="inline-block bg-blue-700 px-8 py-4 rounded-lg text-white font-semibold hover:bg-blue-800 transition-colors"
-          >
-            {t('home.cta')}
-          </a>
-        </div>
-
-        <InfoBanner />
-
-      </section>
-
-      {/* Catálogo */}
-      <CatalogoSection produtos={produtos} />
-
-      {/* Banner App */}
-      <PromosSection/>
-
-      {/* Contato */}
+      <TopoVideo locale={locale} />
+      {slides.length > 0 ? <CarrosselBanners banners={slides} /> : null}
+      <PrecosCatalogo ids={ids}>
+        {lancamentos.length > 0 ? <SecaoLancamentos produtos={lancamentos} locale={locale} /> : null}
+        <SecaoCatalogo produtos={produtos} locale={locale} />
+      </PrecosCatalogo>
+      <SecaoSobre />
+      <SecaoApp />
       <ContactForm />
     </>
-  )
+  );
 }

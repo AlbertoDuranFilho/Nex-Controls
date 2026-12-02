@@ -7,10 +7,11 @@ import { linkEmail, linkWhatsApp } from "@/lib/contato";
 import type { criarSupabaseFalso } from "@/test-utils/supabaseFalso";
 
 const mockSair = jest.fn(async () => {});
+const mockRouter = { push: jest.fn() };
 
 jest.mock("expo-router", () => {
   const { useEffect } = jest.requireActual("react");
-  return { useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
+  return { useRouter: () => mockRouter, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
 });
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn(async () => ({ type: "dismiss" })) }));
 jest.mock("@/lib/sessao", () => ({
@@ -74,10 +75,19 @@ describe("Conta", () => {
     expect(screen.getByText("CEP 50000-000")).toBeTruthy();
   });
 
-  it("sem endereço completo avisa", async () => {
+  it("sem endereço completo avisa e oferece cadastrar no app", async () => {
     falso.respostas.lojistas = { data: { ...cadastro, logradouro: null }, error: null };
     await render(<TelaConta />);
     expect(await screen.findByText("Nenhum endereço cadastrado.")).toBeTruthy();
+    expect(screen.getByText("Cadastrar endereço")).toBeTruthy();
+  });
+
+  it("editar endereço abre a tela do app (sem navegador)", async () => {
+    mockRouter.push.mockClear();
+    await render(<TelaConta />);
+    await fireEvent.press(await screen.findByTestId("editar-endereco"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/endereco");
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
   });
 
   it("Fale conosco abre e-mail para contato@nexcontrols.com (sem WhatsApp publicado)", async () => {

@@ -76,7 +76,7 @@ export default function ImportarPlanilha() {
       >
         <p className="text-sm leading-relaxed text-marca-cinza-700">
           Produtos com o mesmo código são atualizados; sem a aba Especificações ou Imagens, ou com arquivo pendente,
-          as especificações, imagens e o manual atuais são mantidos. Preço vazio remove o preço.
+          as especificações, imagens e o manual atuais são mantidos. Preço vazio remove o preço. A coluna opcional &quot;lancamento&quot; (SIM ou NÃO) marca o produto como lançamento; vazia, mantém o valor atual.
         </p>
         <div className="mt-4">
           <a

@@ -38,6 +38,7 @@ function linha(id: string, codigo: string, nome: string) {
     descricao: null,
     aplicacoes: null,
     manual_url: null,
+    lancamento: false,
     produto_imagens: [],
     produto_especificacoes: [],
   };

@@ -42,7 +42,8 @@ type Item = { href: string; rotulo: string; icone: LucideIcon };
 // Ilha client: o layout nao le cookies. getSession() e local (sem rede).
 // Desktop: botao "Ola, nome" que abre um painel. `onNavegar` (drawer mobile) mostra a lista aberta
 // e avisa o pai quando um link e clicado.
-export default function MenuUsuario({ onNavegar }: { onNavegar?: () => void }) {
+// `claro`: botões em branco sobre o vídeo do topo da home (cabeçalho transparente).
+export default function MenuUsuario({ onNavegar, claro = false }: { onNavegar?: () => void; claro?: boolean }) {
   const t = useTranslations("menuUsuario");
   const locale = useLocale();
   const pathname = usePathname();
@@ -96,7 +97,10 @@ export default function MenuUsuario({ onNavegar }: { onNavegar?: () => void }) {
     return lista ? (
       <div className="h-12" aria-hidden="true" />
     ) : (
-      <div className="h-11 w-40 animate-pulse rounded-xl bg-marca-cinza-100 motion-reduce:animate-none" aria-hidden="true" />
+      <div
+        className={`h-11 w-40 animate-pulse rounded-xl motion-reduce:animate-none ${claro ? "bg-marca-branco/10" : "bg-marca-cinza-100"}`}
+        aria-hidden="true"
+      />
     );
   }
 
@@ -105,7 +109,11 @@ export default function MenuUsuario({ onNavegar }: { onNavegar?: () => void }) {
       <Link
         href={`/${locale}/cliente/login`}
         onClick={onNavegar}
-        className={classesBotao(lista ? "primario" : "secundario", lista ? "lg" : "md", lista ? "w-full" : "px-4")}
+        className={
+          claro && !lista
+            ? "inline-flex h-11 items-center gap-2 rounded-full border border-marca-branco/50 px-5 text-sm font-semibold text-marca-branco transition-colors duration-200 hover:bg-marca-branco/10 focus-visible:ring-2 focus-visible:ring-marca-branco focus-visible:outline-none motion-reduce:transition-none"
+            : classesBotao(lista ? "primario" : "secundario", lista ? "lg" : "md", lista ? "w-full" : "px-4")
+        }
       >
         <LogIn aria-hidden className="size-4" />
         {t("entrar")}
@@ -192,15 +200,17 @@ export default function MenuUsuario({ onNavegar }: { onNavegar?: () => void }) {
         onClick={() => setAberto((a) => !a)}
         aria-expanded={aberto}
         aria-controls={idPainel}
-        className={`flex h-11 max-w-64 items-center gap-2.5 rounded-xl border py-1.5 pr-2.5 pl-1.5 text-sm font-medium text-marca-preto transition duration-200 hover:border-marca-cinza-300 hover:bg-marca-cinza-50 focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:outline-none motion-reduce:transition-none ${
-          aberto ? "border-marca-cinza-300 bg-marca-cinza-50" : "border-marca-cinza-200"
+        className={`flex h-11 max-w-64 items-center gap-2.5 rounded-xl border py-1.5 pr-2.5 pl-1.5 text-sm font-medium transition duration-200 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none ${
+          claro
+            ? `text-marca-branco hover:bg-marca-branco/10 focus-visible:ring-marca-branco ${aberto ? "border-marca-branco/60 bg-marca-branco/10" : "border-marca-branco/40"}`
+            : `text-marca-preto hover:border-marca-cinza-300 hover:bg-marca-cinza-50 focus-visible:ring-marca-preto ${aberto ? "border-marca-cinza-300 bg-marca-cinza-50" : "border-marca-cinza-200"}`
         }`}
       >
         {avatar}
         <span className="sr-only lg:not-sr-only lg:min-w-0 lg:truncate lg:whitespace-nowrap">{t("ola", { nome: sessao.nome })}</span>
         <ChevronDown
           aria-hidden
-          className={`size-4 shrink-0 text-marca-cinza-500 transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-180" : ""}`}
+          className={`size-4 shrink-0 ${claro ? "text-marca-branco/70" : "text-marca-cinza-500"} transition-transform duration-200 motion-reduce:transition-none ${aberto ? "rotate-180" : ""}`}
         />
       </button>
       {aberto && (

@@ -10,16 +10,18 @@ export type ProdutoPublico = {
   descricao: string | null;
   aplicacoes: string | null;
   manual_url: string | null;
+  lancamento: boolean;
   imagens: { url: string; alt: string | null }[];
   especificacoes: { nome: string; valor: string }[];
 };
 
 // Sem preço: preço só existe para lojista logado (ver PrecoProduto).
 const COLUNAS =
-  "id, slug, codigo, nome, destaque, compatibilidade, descricao, aplicacoes, manual_url, " +
+  "id, slug, codigo, nome, destaque, compatibilidade, descricao, aplicacoes, manual_url, lancamento, lancamento_em, " +
   "produto_imagens(url, alt, ordem), produto_especificacoes(nome, valor, ordem)";
 
 type Linha = Omit<ProdutoPublico, "imagens" | "especificacoes"> & {
+  lancamento_em: string | null;
   produto_imagens: { url: string; alt: string | null; ordem: number }[];
   produto_especificacoes: { nome: string; valor: string; ordem: number }[];
 };
@@ -29,7 +31,8 @@ function porOrdem<T extends { ordem: number }>(a: T, b: T) {
 }
 
 function paraProduto(l: Linha): ProdutoPublico {
-  const { produto_imagens, produto_especificacoes, ...resto } = l;
+  const { produto_imagens, produto_especificacoes, lancamento_em: _lancamentoEm, ...resto } = l;
+  void _lancamentoEm;
   return {
     ...resto,
     imagens: [...produto_imagens].sort(porOrdem).map(({ url, alt }) => ({ url, alt })),
@@ -46,6 +49,20 @@ export async function listarProdutosPublicos(): Promise<ProdutoPublico[]> {
     .eq("ativo", true)
     .order("codigo");
   if (error) throw new Error(`Falha ao listar produtos: ${error.message}`);
+  return (data as unknown as Linha[]).map(paraProduto);
+}
+
+// Mais recentes primeiro (lancamento_em desc); empate por código.
+export async function listarLancamentos(limite = 4): Promise<ProdutoPublico[]> {
+  const { data, error } = await createPublicClient()
+    .from("produtos")
+    .select(COLUNAS)
+    .eq("ativo", true)
+    .eq("lancamento", true)
+    .order("lancamento_em", { ascending: false })
+    .order("codigo")
+    .limit(limite);
+  if (error) throw new Error(`Falha ao listar lançamentos: ${error.message}`);
   return (data as unknown as Linha[]).map(paraProduto);
 }
 

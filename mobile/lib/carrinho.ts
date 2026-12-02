@@ -1,3 +1,4 @@
+import { medir } from "./desempenho";
 import { supabase } from "./supabase";
 
 // Mesmas regras de web/services/carrinho.ts (adicionarAoCarrinho), chamando a RPC
@@ -38,10 +39,12 @@ export async function adicionarAoCarrinho(
     const { data: auth } = await supabase.auth.getSession();
     if (!auth.session) return { ok: false, erro: "nao_logado" };
 
-    const { data, error } = await supabase.rpc("carrinho_adicionar", {
-      p_produto_id: produtoId,
-      p_quantidade: quantidade,
-    });
+    const { data, error } = await medir("carrinho-adicionar", async () =>
+      supabase.rpc("carrinho_adicionar", {
+        p_produto_id: produtoId,
+        p_quantidade: quantidade,
+      }),
+    );
     if (error) {
       if (error.message?.includes("quantidade_invalida")) {
         return { ok: false, erro: "quantidade_invalida" };
@@ -146,7 +149,9 @@ export async function simularCarrinho(cupom?: string | null): Promise<ResultadoS
   try {
     const { data: auth } = await supabase.auth.getSession();
     if (!auth.session) return { ok: false, motivo: "sem_sessao" };
-    const { data, error } = await supabase.rpc("simular_pedido", { p_cupom: limparCupom(cupom) });
+    const { data, error } = await medir("carrinho-simular", async () =>
+      supabase.rpc("simular_pedido", { p_cupom: limparCupom(cupom) }),
+    );
     if (error || !data) return { ok: false, motivo: "erro" };
     return { ok: true, sim: normalizarSimulacao(data as unknown as Simulacao) };
   } catch {
@@ -195,10 +200,9 @@ export async function buscarInfoItens(ids: readonly string[]): Promise<Map<strin
   const unicos = [...new Set(ids)];
   if (unicos.length === 0) return mapa;
   try {
-    const { data, error } = await supabase
-      .from("produtos")
-      .select("id, slug, produto_imagens(url, ordem)")
-      .in("id", unicos);
+    const { data, error } = await medir("carrinho-itens", async () =>
+      supabase.from("produtos").select("id, slug, produto_imagens(url, ordem)").in("id", unicos),
+    );
     if (error || !data) return mapa;
     for (const p of data as unknown as {
       id: string;
@@ -234,10 +238,12 @@ export async function gerarPedido(cupom: string | null, observacao: string): Pro
   if (obs.length > LIMITE_OBSERVACAO) return { ok: false, erro: "observacao_longa" };
   let resposta: { data: unknown; error: { message?: string } | null; status?: number };
   try {
-    resposta = await supabase.rpc("criar_pedido", {
-      p_cupom: limparCupom(cupom),
-      p_observacao: obs || undefined,
-    });
+    resposta = await medir("criar-pedido", async () =>
+      supabase.rpc("criar_pedido", {
+        p_cupom: limparCupom(cupom),
+        p_observacao: obs || undefined,
+      }),
+    );
   } catch {
     return { ok: false, erro: "incerto" };
   }

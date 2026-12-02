@@ -93,3 +93,45 @@ body {
 .animate-slideOutRight {
   animation: slideOutRight 0.3s ease-in forwards;
 }
+
+/* Entrada suave dos blocos da home (components/home/Revelar.tsx). A classe .revelar só é posta
+   depois de montar no navegador: sem JS o conteúdo fica visível. */
+.revelar {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.revelar.revelado {
+  opacity: 1;
+  transform: none;
+}
+
+/* Barrinha da tela de abertura do app (components/home/CelularAbertura.tsx). */
+@keyframes carregarAbertura {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.animate-carregar-abertura {
+  animation: carregarAbertura 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revelar,
+  .revelar.revelado {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-carregar-abertura {
+    animation: none;
+  }
+}

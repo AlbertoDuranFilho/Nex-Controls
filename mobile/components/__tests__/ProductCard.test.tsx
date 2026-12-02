@@ -29,6 +29,7 @@ const produto: ProdutoPublico = {
   manual_url: null,
   imagens: [{ url: "https://img/1.png", alt: null }],
   especificacoes: [],
+  lancamento: false,
 };
 
 const semNbsp = (s: string) => s.replace(/ /g, " ");
@@ -53,6 +54,16 @@ describe("ProductCard", () => {
     expect(screen.getByTestId("imagem-produto")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("abrir-p1"));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("lançamento mostra o selo; sem lançamento não mostra", async () => {
+    await renderizar({ tipo: "visitante" }, { ...produto, lancamento: true });
+    expect(screen.getByText("Lançamento")).toBeTruthy();
+  });
+
+  it("produto comum não mostra o selo de lançamento", async () => {
+    await renderizar({ tipo: "visitante" });
+    expect(screen.queryByText("Lançamento")).toBeNull();
   });
 
   it("sem imagem mostra o ícone no lugar", async () => {

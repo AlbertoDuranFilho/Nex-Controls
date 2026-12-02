@@ -1,11 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 
+export type CachePublico = { revalidate: number; tags: string[] };
+
 /**
  * Cliente anônimo, sem sessão e sem cookies/headers: seguro para páginas públicas
- * estáticas. As respostas são cacheadas por 1h e invalidáveis pela tag "catalogo".
+ * estáticas. Por padrão as respostas são cacheadas por 1h e invalidáveis pela tag
+ * "catalogo"; quem precisa de outro prazo/tag (ex.: banners) passa `cache`.
  */
-export function createPublicClient() {
+export function createPublicClient(cache: CachePublico = { revalidate: 3600, tags: ["catalogo"] }) {
   return createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -15,7 +18,7 @@ export function createPublicClient() {
         fetch: (input, init) =>
           fetch(input, {
             ...init,
-            next: { revalidate: 3600, tags: ["catalogo"] },
+            next: cache,
           } as RequestInit),
       },
     },

@@ -7,6 +7,7 @@ export type ItemProduto = {
   slug: string | null;
   preco: number | null;
   ativo: boolean;
+  lancamento: boolean | null;
   destaque: string | null;
   compatibilidade: string | null;
   descricao: string | null;
@@ -211,6 +212,7 @@ export function validarProduto(form: FormData): ResultadoValidacao {
     item: {
       ...campos,
       ativo: form.get("ativo") === "on" || form.get("ativo") === "true",
+      lancamento: form.get("lancamento") === "on" || form.get("lancamento") === "true",
       destaque: opcional(form, "destaque"),
       compatibilidade: opcional(form, "compatibilidade"),
       descricao: opcional(form, "descricao"),

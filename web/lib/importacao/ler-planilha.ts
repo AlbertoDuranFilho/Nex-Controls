@@ -143,6 +143,15 @@ function lerAtivo(v: string): boolean | null {
   return null;
 }
 
+// Vazio vale null (mantém o valor atual no banco), diferente de lerAtivo (vazio = true).
+function lerLancamento(v: string): boolean | null | undefined {
+  const k = semAcento(v).toLowerCase().trim();
+  if (k === "") return null;
+  if (["sim", "s", "true", "1", "verdadeiro"].includes(k)) return true;
+  if (["nao", "n", "false", "0", "falso"].includes(k)) return false;
+  return undefined;
+}
+
 function limparPreco(v: string): string {
   return v.replace(/R\$/gi, "").replace(/[\s ]/g, "");
 }
@@ -181,6 +190,7 @@ export async function lerPlanilha(buffer: ArrayBuffer): Promise<ResultadoLeitura
     if (codigo) linhaDoCodigo.set(codigo, linha);
 
     const ativo = lerAtivo(ler("ativo"));
+    const lancamento = lerLancamento(ler("lancamento"));
     const manual = ler("manual", true);
 
     const v = validarCampos({
@@ -200,8 +210,9 @@ export async function lerPlanilha(buffer: ArrayBuffer): Promise<ResultadoLeitura
     });
     let mensagem: string | null = v.ok ? null : v.erro;
     if (!mensagem && ativo === null) mensagem = "Ativo inválido: use SIM ou NÃO.";
+    if (!mensagem && lancamento === undefined) mensagem = "Lançamento inválido: use SIM ou NÃO.";
     if (!mensagem && manual && temEsquemaHttp(manual) && !ehHttps(manual)) mensagem = MSG_MANUAL_HTTPS;
-    if (mensagem || !v.ok || ativo === null) {
+    if (mensagem || !v.ok || ativo === null || lancamento === undefined) {
       erros.push({ aba: ABA_PRODUTOS, linha, mensagem: mensagem ?? "Linha inválida." });
       if (codigo) porCodigo.set(codigo, null);
       continue;
@@ -215,6 +226,7 @@ export async function lerPlanilha(buffer: ArrayBuffer): Promise<ResultadoLeitura
     porCodigo.set(campos.codigo, {
       ...campos,
       ativo,
+      lancamento,
       destaque: ler("destaque") || null,
       compatibilidade: ler("compatibilidade") || null,
       descricao: ler("descricao") || null,

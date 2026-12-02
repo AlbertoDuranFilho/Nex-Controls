@@ -10,6 +10,7 @@ import { Settings } from "lucide-react-native";
 import { AvisoCentral } from "@/components/ExigeLogin";
 import { TelaAbertura } from "@/components/TelaAbertura";
 import { ContagemCarrinhoProvider } from "@/lib/contagem-carrinho";
+import { marcar } from "@/lib/desempenho";
 import { SessaoProvider, useSessao } from "@/lib/sessao";
 import { CONFIGURACAO_AUSENTE } from "@/lib/supabase";
 
@@ -25,6 +26,10 @@ function Navegacao() {
   // O splash nativo sai assim que a abertura (idêntica a ele) já está na tela.
   const esconderSplash = useCallback(() => void SplashScreen.hideAsync().catch(() => {}), []);
   const terminarAbertura = useCallback(() => setAbertura("fim"), []);
+  // Métrica: tempo até o app sair da abertura (só na primeira vez).
+  useEffect(() => {
+    if (abertura === "saindo") marcar("abertura-pronta");
+  }, [abertura]);
 
   // Sessão de admin restaurada foi desconectada: explica o porquê.
   useEffect(() => {

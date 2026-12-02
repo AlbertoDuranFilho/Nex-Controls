@@ -9,6 +9,7 @@ import CookieConsent from "@/components/CookieConsent"
 import Navbar from "@/components/Navbar"
 import OcultarNoAdmin from "@/components/OcultarNoAdmin"
 import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next'
 
 export const metadata: Metadata = {
   title: "Nex Controls - Placas e Equipamentos",
@@ -40,6 +41,7 @@ export default async function RootLayout({ children, params }: Props) {
           <main className="flex-grow">
             {children}
             <Analytics />
+            <SpeedInsights />
           </main>
           {/* Aviso de cookies é para o visitante do site; no painel ele cobria os botões do fim da página. */}
           <OcultarNoAdmin>

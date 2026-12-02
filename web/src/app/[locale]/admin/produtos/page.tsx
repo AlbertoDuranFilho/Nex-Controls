@@ -54,6 +54,7 @@ export default async function ListaProdutosPage({ params, searchParams }: Props)
                     <Miniatura url={p.imagem} />
                   </span>
                   <span className="min-w-0 font-medium break-words">{p.nome}</span>
+                  {p.lancamento ? <Selo tom="escuro">Lançamento</Selo> : null}
                 </span>
               </CelulaAdmin>
               <CelulaAdmin rotulo="Preço" className="whitespace-nowrap text-marca-cinza-800">

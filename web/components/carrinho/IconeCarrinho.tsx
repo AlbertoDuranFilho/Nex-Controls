@@ -8,7 +8,8 @@ import { ShoppingCart } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 // Ilha client: só aparece para lojista logado. Conta a soma das quantidades do carrinho.
-export default function IconeCarrinho({ onNavegar }: { onNavegar?: () => void }) {
+// `claro`: ícone branco sobre o vídeo do topo da home.
+export default function IconeCarrinho({ onNavegar, claro = false }: { onNavegar?: () => void; claro?: boolean }) {
   const t = useTranslations("catalog");
   const locale = useLocale();
   const pathname = usePathname();
@@ -51,8 +52,10 @@ export default function IconeCarrinho({ onNavegar }: { onNavegar?: () => void })
       data-testid="icone-carrinho"
       aria-label={`${t("carrinho")}: ${total}`}
       aria-current={ativo ? "page" : undefined}
-      className={`relative grid size-11 shrink-0 place-items-center rounded-xl text-marca-preto transition duration-200 hover:bg-marca-cinza-100 focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:outline-none motion-reduce:transition-none ${
-        ativo ? "bg-marca-cinza-100" : ""
+      className={`relative grid size-11 shrink-0 place-items-center rounded-xl transition duration-200 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none ${
+        claro
+          ? "text-marca-branco hover:bg-marca-branco/10 focus-visible:ring-marca-branco"
+          : `text-marca-preto hover:bg-marca-cinza-100 focus-visible:ring-marca-preto ${ativo ? "bg-marca-cinza-100" : ""}`
       }`}
     >
       <ShoppingCart aria-hidden className="size-[22px]" strokeWidth={1.75} />

@@ -64,6 +64,26 @@ describe("lerPlanilha", () => {
     expect((await lerPlanilha(await prod(["A1", "P", 1, "NAO", "", "", "", "", ""]))).produtos[0].ativo).toBe(false);
   });
 
+  describe("lancamento", () => {
+    const CAB = [...CAB_PRODUTOS, "lancamento"];
+    const comLanc = (v: Celula) => montar({ produtos: [CAB, ["A1", "P", 1, "", "", "", "", "", "", v]] });
+    it("SIM vira true, NÃO vira false", async () => {
+      expect((await lerPlanilha(await comLanc("SIM"))).produtos[0].lancamento).toBe(true);
+      expect((await lerPlanilha(await comLanc("NÃO"))).produtos[0].lancamento).toBe(false);
+    });
+    it("célula vazia vira null", async () => {
+      expect((await lerPlanilha(await comLanc(""))).produtos[0].lancamento).toBeNull();
+    });
+    it("planilha sem a coluna vira null", async () => {
+      expect((await lerPlanilha(await prod(["A1", "P", 1, "", "", "", "", "", ""]))).produtos[0].lancamento).toBeNull();
+    });
+    it("valor desconhecido gera erro na linha", async () => {
+      const r = await lerPlanilha(await comLanc("talvez"));
+      expect(r.erros).toEqual([{ aba: "Produtos", linha: 2, mensagem: "Lançamento inválido: use SIM ou NÃO." }]);
+      expect(r.produtos).toHaveLength(0);
+    });
+  });
+
   it("NCM inválido gera erro com a linha da planilha", async () => {
     const r = await lerPlanilha(await prod(["A1", "P", 1, "", "123", "", "", "", ""]));
     expect(r.erros).toEqual([{ aba: "Produtos", linha: 2, mensagem: "NCM inválido: informe 8 dígitos." }]);

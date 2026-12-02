@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownUp, ChevronDown, CircleAlert, Search, X } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
@@ -20,22 +21,43 @@ function normalizar(s: string) {
     .toLowerCase();
 }
 
+// Lê ?q= e ?lancamentos=1 da URL só como valor inicial. useSearchParams() exige <Suspense>
+// na página (a página segue estática); o fallback é ListaCatalogo sem filtros.
 export default function BuscaCatalogo({ produtos }: { produtos: ProdutoPublico[] }) {
+  const params = useSearchParams();
+  return (
+    <ListaCatalogo
+      produtos={produtos}
+      buscaInicial={params.get("q") ?? ""}
+      soLancamentosInicial={params.get("lancamentos") === "1"}
+    />
+  );
+}
+
+export function ListaCatalogo({
+  produtos,
+  buscaInicial = "",
+  soLancamentosInicial = false,
+}: {
+  produtos: ProdutoPublico[];
+  buscaInicial?: string;
+  soLancamentosInicial?: boolean;
+}) {
   const t = useTranslations("catalog");
   const locale = useLocale();
-  const [busca, setBusca] = useState("");
+  const [busca, setBusca] = useState(buscaInicial);
+  const [soLancamentos, setSoLancamentos] = useState(soLancamentosInicial);
   const [ordem, setOrdem] = useState<Ordem>("nome");
 
   const ids = useMemo(() => produtos.map((p) => p.id), [produtos]);
 
   const filtrados = useMemo(() => {
     const termo = normalizar(busca.trim());
-    const lista = termo
-      ? produtos.filter((p) => normalizar(`${p.nome} ${p.codigo}`).includes(termo))
-      : [...produtos];
+    const base = soLancamentos ? produtos.filter((p) => p.lancamento) : produtos;
+    const lista = termo ? base.filter((p) => normalizar(`${p.nome} ${p.codigo}`).includes(termo)) : [...base];
     const colacao = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
     return lista.sort((a, b) => colacao.compare(a[ordem], b[ordem]));
-  }, [busca, ordem, produtos, locale]);
+  }, [busca, soLancamentos, ordem, produtos, locale]);
 
   return (
     <PrecosCatalogo ids={ids}>
@@ -88,11 +110,23 @@ export default function BuscaCatalogo({ produtos }: { produtos: ProdutoPublico[]
         </div>
       </div>
 
+      <div className="mt-4">
+        <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-marca-cinza-700">
+          <input
+            type="checkbox"
+            checked={soLancamentos}
+            onChange={(e) => setSoLancamentos(e.target.checked)}
+            className="size-4 accent-marca-preto"
+          />
+          {t("filtroLancamentos")}
+        </label>
+      </div>
+
       <AvisoInativo />
 
       {filtrados.length === 0 ? (
         <EstadoVazio titulo={t("nenhumResultado")} dica={t("vazioDica")}>
-          <Botao variante="secundario" tamanho="sm" icone={X} onClick={() => setBusca("")} className="mt-6">
+          <Botao variante="secundario" tamanho="sm" icone={X} onClick={() => { setBusca(""); setSoLancamentos(false); }} className="mt-6">
             {t("limparBusca")}
           </Botao>
         </EstadoVazio>

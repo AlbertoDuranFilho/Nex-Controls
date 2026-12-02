@@ -58,6 +58,7 @@ export const textos = {
   },
   catalogo: {
     titulo: "Catálogo",
+    lancamento: "Lançamento",
     entreParaVerPrecos: "Entre para ver preços",
     sobConsulta: "Sob consulta",
     buscar: "Buscar produto",

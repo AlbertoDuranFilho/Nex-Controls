@@ -30,6 +30,7 @@ function linha(parcial: Partial<LinhaProduto> = {}): LinhaProduto {
     descricao: null,
     aplicacoes: null,
     manual_url: null,
+    lancamento: false,
     produto_imagens: [],
     produto_especificacoes: [],
     ...parcial,

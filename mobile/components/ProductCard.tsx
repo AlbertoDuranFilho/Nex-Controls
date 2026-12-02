@@ -64,7 +64,10 @@ function ProductCardBase({ produto, estado, onPress }: Props) {
           <Text style={estilos.nome} numberOfLines={2} testID="nome-produto">
             {produto.nome}
           </Text>
-          <Selo texto={produto.codigo} formato="etiqueta" variante="escuro" style={estilos.codigo} />
+          <View style={estilos.selos}>
+            <Selo texto={produto.codigo} formato="etiqueta" variante="escuro" style={estilos.codigo} />
+            {produto.lancamento ? <Selo texto={textos.catalogo.lancamento} variante="escuro" style={estilos.codigo} /> : null}
+          </View>
           {descricao ? (
             <Text style={estilos.descricao} numberOfLines={1}>
               {descricao.replace(/\s+/g, " ").trim()}
@@ -120,6 +123,7 @@ const estilos = StyleSheet.create({
     marginBottom: 6,
     lineHeight: 21,
   },
+  selos: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   codigo: { marginBottom: 6, maxWidth: "100%" },
   descricao: {
     fontSize: fontes.tamanho.legenda,

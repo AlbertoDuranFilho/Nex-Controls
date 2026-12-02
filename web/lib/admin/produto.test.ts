@@ -29,3 +29,14 @@ describe("validarProduto", () => {
     expect(validarProduto(form(campos))).toEqual({ ok: false, erro: msg });
   });
 });
+
+describe("validarProduto: lançamento", () => {
+  it("lancamento=on vira true", () => {
+    const r = validarProduto(form({ lancamento: "on" }));
+    expect(r.ok && r.item.lancamento).toBe(true);
+  });
+  it("sem o campo vira false", () => {
+    const r = validarProduto(form({}));
+    expect(r.ok && r.item.lancamento).toBe(false);
+  });
+});

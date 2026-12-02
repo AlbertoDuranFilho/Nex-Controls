@@ -77,6 +77,31 @@ test("admin cria produto com preço, especificação e manual; aparece na lista 
   await ctx.close();
 });
 
+test("admin marca Lançamento: selo na lista do admin e no catálogo público", async ({ page, browser }) => {
+  const codigo = `ADL${sufixo}`;
+  const nome = `Placa Lançamento ${sufixo}`;
+  codigos.push(codigo);
+  await entrar(page, await criarAdmin());
+  await expect(page).toHaveURL("/pt/admin");
+  await page.goto("/pt/admin/produtos/novo");
+  await page.getByLabel("Código", { exact: true }).fill(codigo);
+  await page.getByLabel("Nome", { exact: true }).fill(nome);
+  await page.getByLabel("Lançamento").check();
+  await page.getByRole("button", { name: "Salvar produto" }).click();
+  await expect(page).toHaveURL(/\/pt\/admin\/produtos\/[0-9a-f-]{36}$/);
+  await expect(page.getByLabel("Lançamento")).toBeChecked();
+
+  await page.goto(`/pt/admin/produtos?busca=${codigo}`);
+  await expect(page.getByRole("row", { name: new RegExp(codigo) })).toContainText("Lançamento");
+
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await p.goto("/pt/catalogo");
+  const cartao = p.getByRole("article").filter({ hasText: nome });
+  await expect(cartao.getByText("Lançamento", { exact: true })).toBeVisible();
+  await ctx.close();
+});
+
 test("mostra erro de validação em português e mantém o que foi digitado", async ({ page }) => {
   await entrar(page, await criarAdmin());
   await expect(page).toHaveURL("/pt/admin");

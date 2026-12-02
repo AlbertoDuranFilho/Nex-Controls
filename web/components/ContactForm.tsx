@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useAcao } from "@/lib/react/destravar-transicao";
-import ReCAPTCHA from "react-google-recaptcha";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { enviarContato, type EstadoContato } from "@/services/contato";
 
@@ -12,29 +13,56 @@ const inicial: EstadoContato = { estado: "idle" };
 // formulário segue protegido só pelo honeypot e pelo limite de envios.
 const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
-const campo =
-  "border border-marca-cinza-300 bg-marca-branco px-4 py-2 w-full md:w-60 text-marca-preto outline-none focus:border-marca-preto focus-visible:ring-2 focus-visible:ring-marca-preto/20";
+// O widget (e o script do Google, ~350 kB e ~700 ms de CPU no celular) só carrega quando a pessoa
+// começa a usar o formulário: nada disso pesa no carregamento da home.
+const ReCAPTCHA = dynamic(() => import("react-google-recaptcha"), {
+  ssr: false,
+  loading: () => <div className="h-[78px] w-[304px] animate-pulse rounded bg-marca-cinza-100 motion-reduce:animate-none" />,
+});
 
+const campo =
+  "block w-full rounded-xl border border-marca-cinza-200 bg-marca-branco px-4 py-3 text-[15px] text-marca-preto " +
+  "placeholder:text-marca-cinza-400 transition duration-200 hover:border-marca-cinza-300 focus:border-marca-preto " +
+  "focus:ring-4 focus:ring-marca-preto/5 focus:outline-none aria-invalid:border-marca-preto motion-reduce:transition-none";
+
+const botaoPreto =
+  "inline-flex h-12 items-center justify-center rounded-full bg-marca-preto px-8 text-sm font-semibold text-marca-branco " +
+  "transition-colors duration-200 hover:bg-marca-cinza-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-preto " +
+  "focus-visible:ring-offset-2 disabled:bg-marca-cinza-500 motion-reduce:transition-none";
+
+// "Seja um cliente Nex": seção de contato da home (âncora #contato).
 export default function ContactForm() {
   const t = useTranslations("contact");
   const [estado, acao, enviando] = useAcao(enviarContato, inicial);
   const [captchaDone, setCaptchaDone] = useState(!recaptchaSiteKey);
   const [fechado, setFechado] = useState<EstadoContato | null>(null);
+  // Primeiro foco/toque no formulário: monta o reCAPTCHA (o botão segue desabilitado até o token).
+  const [interagiu, setInteragiu] = useState(false);
+  const ativarCaptcha = () => {
+    if (recaptchaSiteKey && !interagiu) setInteragiu(true);
+  };
 
   const modalAberto = (estado.estado === "ok" || estado.estado === "erro") && fechado !== estado;
   const erros = estado.estado === "invalido" ? estado.erros : undefined;
+  const ok = estado.estado === "ok";
 
   return (
-    <section className="bg-marca-cinza-100 py-10">
-      <div className="max-w-5xl mx-auto px-6 text-center">
-        <h2 className="text-xl md:text-2xl font-bold flex items-center justify-center gap-2 mb-6">
-          {t("title")}
+    <section id="contato" aria-labelledby="titulo-contato" className="scroll-mt-24 bg-marca-branco">
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6 md:py-24">
+        <p className="text-[11px] font-medium tracking-[0.32em] text-marca-cinza-500 uppercase sm:text-xs">{t("rotulo")}</p>
+        <h2
+          id="titulo-contato"
+          className="mt-3 text-3xl leading-[1.08] font-light tracking-[-0.025em] text-marca-preto md:text-[2.5rem]"
+        >
+          {t("titulo1")} <span className="font-semibold">{t("titulo2")}</span>
         </h2>
+        <p className="mx-auto mt-4 max-w-md text-[15px] text-marca-cinza-600">{t("texto")}</p>
 
         <form
-          id="contato"
           action={acao}
-          className="flex flex-col md:flex-row md:flex-wrap items-center gap-4 justify-center"
+          onFocus={ativarCaptcha}
+          onPointerDown={ativarCaptcha}
+          className="mt-10 grid grid-cols-1 gap-3 text-left sm:grid-cols-2"
         >
           <input
             type="text"
@@ -60,7 +88,7 @@ export default function ContactForm() {
             name="telefone"
             placeholder={t("form.phone")}
             aria-label={t("form.phone")}
-            className={campo}
+            className={`${campo} sm:col-span-2`}
           />
           <textarea
             name="mensagem"
@@ -69,9 +97,9 @@ export default function ContactForm() {
             required
             minLength={10}
             maxLength={2000}
-            rows={3}
+            rows={4}
             aria-invalid={!!erros?.mensagem}
-            className={`${campo} md:w-full`}
+            className={`${campo} resize-y sm:col-span-2`}
           />
 
           {/* Honeypot: invisível para pessoas, preenchido só por robôs. */}
@@ -80,44 +108,46 @@ export default function ContactForm() {
           </div>
 
           {erros && (
-            <ul role="alert" className="w-full text-left text-sm text-marca-preto">
+            <ul role="alert" className="space-y-1 text-sm text-marca-preto sm:col-span-2">
               {Object.keys(erros).map((k) => (
-                <li key={k}>{t(`errors.${k as "nome" | "email" | "mensagem"}`)}</li>
+                <li key={k} className="flex items-center gap-2">
+                  <CircleAlert aria-hidden className="size-4 shrink-0" />
+                  {t(`errors.${k as "nome" | "email" | "mensagem"}`)}
+                </li>
               ))}
             </ul>
           )}
 
-          {recaptchaSiteKey && (
-            <ReCAPTCHA sitekey={recaptchaSiteKey} onChange={(v: string | null) => setCaptchaDone(!!v)} />
+          {recaptchaSiteKey && interagiu && (
+            <div className="flex justify-center sm:col-span-2">
+              <ReCAPTCHA sitekey={recaptchaSiteKey} onChange={(v: string | null) => setCaptchaDone(!!v)} />
+            </div>
           )}
 
-          <button
-            type="submit"
-            disabled={!captchaDone || enviando}
-            className="bg-marca-preto text-marca-branco px-6 py-2 font-semibold cursor-pointer transition-colors hover:bg-marca-cinza-800 disabled:cursor-not-allowed disabled:bg-marca-cinza-500"
-          >
-            {t("form.submit")}
-          </button>
+          <div className="mt-3 flex justify-center sm:col-span-2">
+            <button type="submit" disabled={!captchaDone || enviando} className={botaoPreto}>
+              {t("form.submit")}
+            </button>
+          </div>
         </form>
       </div>
 
       {modalAberto && (
-        <div className="fixed inset-0 bg-marca-preto/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-marca-preto/50 px-4">
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-marca-branco p-6 shadow-lg w-[90%] max-w-sm text-center"
+            aria-labelledby="titulo-modal-contato"
+            className="w-full max-w-sm rounded-3xl bg-marca-branco p-8 text-center shadow-elevada"
           >
-            <h2 className="text-lg font-bold text-marca-preto mb-4">
-              {estado.estado === "ok" ? t("successTitle") : t("errorTitle")}
+            <span className="mx-auto grid size-12 place-items-center rounded-full bg-marca-cinza-100 text-marca-preto">
+              {ok ? <CircleCheck aria-hidden className="size-6" /> : <CircleAlert aria-hidden className="size-6" />}
+            </span>
+            <h2 id="titulo-modal-contato" className="mt-4 text-lg font-semibold text-marca-preto">
+              {ok ? t("successTitle") : t("errorTitle")}
             </h2>
-            <p className="text-marca-cinza-700 mb-6">
-              {estado.estado === "ok" ? t("successMessage") : t("errorMessage")}
-            </p>
-            <button
-              onClick={() => setFechado(estado)}
-              className="w-full bg-marca-preto text-marca-branco py-2 transition-colors hover:bg-marca-cinza-800"
-            >
+            <p className="mt-2 text-[15px] text-marca-cinza-600">{ok ? t("successMessage") : t("errorMessage")}</p>
+            <button type="button" onClick={() => setFechado(estado)} className={`${botaoPreto} mt-6 w-full`}>
               {t("okButton")}
             </button>
           </div>

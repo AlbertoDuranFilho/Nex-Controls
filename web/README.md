@@ -276,10 +276,11 @@ e, depois, confira cada item acima no painel.
 
 ### Troca de senha pelo cliente (`FEATURE_TROCA_SENHA`)
 
-Antes de ligar `FEATURE_TROCA_SENHA=true`, habilite **Secure password change**
-(`secure_password_change`, reautenticação por código enviado ao e-mail) em
-Authentication → Sign In / Providers → Email, nos dois projetos. Sem isso, quem tiver
-uma sessão aberta (ex.: computador compartilhado) troca a senha sem saber a atual.
+A tela pede a **senha atual** e a confere entrando de novo antes de trocar (protege
+sessão aberta em computador compartilhado). Recomendado também habilitar **Secure password
+change** em Authentication → Sign In / Providers → Email, nos dois projetos: bloqueia a
+troca direta pela API com uma sessão antiga. Como a tela renova a sessão ao conferir a
+senha atual, o cliente não precisa do código por e-mail.
 
 ### Limites de requisição do Auth (rate limits)
 

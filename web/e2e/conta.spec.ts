@@ -200,7 +200,13 @@ test("senha com flag ligada: aparece Segurança e troca a senha", async ({ page 
   await page.getByRole("link", { name: "Segurança" }).click();
   await expect(page).toHaveURL("/pt/cliente/seguranca");
 
+  await page.getByLabel("Senha atual", { exact: true }).fill("errada-123");
   await page.getByLabel("Nova senha", { exact: true }).fill("NovaSenha#456");
+  await page.getByLabel("Confirmar nova senha", { exact: true }).fill("NovaSenha#456");
+  await page.getByRole("button", { name: "Alterar senha", exact: true }).click();
+  await expect(page.getByText("Senha atual incorreta.")).toBeVisible();
+
+  await page.getByLabel("Senha atual", { exact: true }).fill(u.senha);
   await page.getByLabel("Confirmar nova senha", { exact: true }).fill("OutraSenha#789");
   await page.getByRole("button", { name: "Alterar senha", exact: true }).click();
   await expect(page.getByText("As senhas não conferem.")).toBeVisible();

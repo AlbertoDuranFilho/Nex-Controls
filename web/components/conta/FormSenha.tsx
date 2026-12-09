@@ -14,6 +14,7 @@ export default function FormSenha({ locale }: { locale: string }) {
   const t = useTranslations("conta.seguranca");
   const [estado, action, pendente] = useAcao(alterarSenha, inicial);
   const [mostrar, setMostrar] = useState(false);
+  const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const erros = estado.erros ?? {};
@@ -24,6 +25,7 @@ export default function FormSenha({ locale }: { locale: string }) {
       <input type="hidden" name="locale" value={locale} />
       {(
         [
+          ["atual", t("atual"), atual, setAtual],
           ["nova", t("nova"), nova, setNova],
           ["confirmar", t("confirmar"), confirmar, setConfirmar],
         ] as const
@@ -38,9 +40,9 @@ export default function FormSenha({ locale }: { locale: string }) {
             type={tipo}
             value={valor}
             onChange={(e) => setValor(e.target.value)}
-            autoComplete="new-password"
+            autoComplete={id === "atual" ? "current-password" : "new-password"}
             required
-            minLength={8}
+            minLength={id === "atual" ? undefined : 8}
             maxLength={72}
             aria-invalid={erros[id] ? true : undefined}
             aria-describedby={erros[id] ? `${id}-erro` : undefined}

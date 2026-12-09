@@ -244,6 +244,7 @@
     },
     "seguranca": {
       "titulo": "Security",
+      "atual": "Current password",
       "nova": "New password",
       "confirmar": "Confirm new password",
       "mostrar": "Show passwords",
@@ -276,7 +277,10 @@
       "senhaCurta": "Password must be at least 8 characters.",
       "senhaDiferente": "Passwords do not match.",
       "senhaIgual": "Choose a password different from the current one.",
-      "senhaFraca": "Weak password. Choose another one."
+      "senhaFraca": "Weak password. Choose another one.",
+      "senhaAtualVazia": "Enter your current password.",
+      "senhaAtualErrada": "Current password is incorrect.",
+      "muitasTentativas": "Too many attempts. Wait a few minutes and try again."
     }
   },
   "privacy": {

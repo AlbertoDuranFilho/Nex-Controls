@@ -244,6 +244,7 @@
     },
     "seguranca": {
       "titulo": "Seguridad",
+      "atual": "Contraseña actual",
       "nova": "Nueva contraseña",
       "confirmar": "Confirmar nueva contraseña",
       "mostrar": "Mostrar contraseñas",
@@ -276,7 +277,10 @@
       "senhaCurta": "La contraseña debe tener al menos 8 caracteres.",
       "senhaDiferente": "Las contraseñas no coinciden.",
       "senhaIgual": "Elija una contraseña distinta de la actual.",
-      "senhaFraca": "Contraseña débil. Elija otra."
+      "senhaFraca": "Contraseña débil. Elija otra.",
+      "senhaAtualVazia": "Ingrese la contraseña actual.",
+      "senhaAtualErrada": "Contraseña actual incorrecta.",
+      "muitasTentativas": "Demasiados intentos. Espere unos minutos y vuelva a intentarlo."
     }
   },
   "privacy": {

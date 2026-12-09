@@ -190,18 +190,31 @@ export async function alterarSenha(_prev: EstadoForm, form: FormData): Promise<E
   if (!usuario) return { status: "erro", mensagem: t("sessao") };
 
   // Senha não leva trim: espaços fazem parte dela.
+  const atual = form.get("atual");
   const nova = form.get("nova");
   const confirmar = form.get("confirmar");
-  if (typeof nova !== "string" || typeof confirmar !== "string") {
+  if (typeof atual !== "string" || typeof nova !== "string" || typeof confirmar !== "string") {
     return { status: "erro", mensagem: t("invalido") };
   }
   const erros: Record<string, string> = {};
+  if (atual.length === 0) erros.atual = t("senhaAtualVazia");
+  else if (atual.length > 72) erros.atual = t("longo");
   if (nova.length < 8) erros.nova = t("senhaCurta");
   else if (nova.length > 72) erros.nova = t("longo");
+  else if (!erros.atual && nova === atual) erros.nova = t("senhaIgual");
   if (!erros.nova && nova !== confirmar) erros.confirmar = t("senhaDiferente");
   if (Object.keys(erros).length > 0) return erroCampos(t, erros);
 
+  // Confere a senha atual entrando de novo: prova que é o próprio cliente (ex.: computador
+  // compartilhado com sessão aberta) e renova a sessão, o que satisfaz o "Secure password
+  // change" do Supabase sem precisar do código por e-mail.
   const supabase = await createClient();
+  const { error: eAtual } = await supabase.auth.signInWithPassword({ email: usuario.email, password: atual });
+  if (eAtual) {
+    if (eAtual.code === "invalid_credentials") return erroCampos(t, { atual: t("senhaAtualErrada") });
+    if (eAtual.status === 429) return { status: "erro", mensagem: t("muitasTentativas") };
+    return { status: "erro", mensagem: t("salvar") };
+  }
   const { error } = await supabase.auth.updateUser({ password: nova });
   if (error) {
     if (error.code === "same_password") return erroCampos(t, { nova: t("senhaIgual") });

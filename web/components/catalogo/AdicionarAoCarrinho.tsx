@@ -29,13 +29,10 @@ export default function AdicionarAoCarrinho({
   produtoId,
   nomeProduto,
   compacto = false,
-  rotuloAdicionar,
 }: {
   produtoId: string;
   nomeProduto: string;
   compacto?: boolean;
-  /** Troca o rótulo visível do botão (ex.: "Adicionar mais" quando já está no carrinho). */
-  rotuloAdicionar?: string;
 }) {
   const t = useTranslations("catalog");
   const locale = useLocale();
@@ -90,7 +87,7 @@ export default function AdicionarAoCarrinho({
       )}
       <div className={compacto ? "flex flex-col gap-2 @[15rem]:flex-row" : "flex flex-col gap-3 sm:flex-row"}>
         <div
-          className={`flex items-center justify-between rounded-xl border border-marca-cinza-200 bg-marca-branco p-1 transition-colors focus-within:border-marca-preto ${
+          className={`flex shrink-0 items-center justify-between rounded-xl border border-marca-cinza-200 bg-marca-branco p-1 transition-colors focus-within:border-marca-preto ${
             compacto ? "h-11 @[15rem]:w-28" : "h-12 sm:w-36"
           }`}
         >
@@ -140,7 +137,9 @@ export default function AdicionarAoCarrinho({
             ? t("adicionando")
             : confirmado
               ? t("adicionadoCurto")
-              : (rotuloAdicionar ?? (compacto ? t("adicionarCurto") : t("adicionar")))}
+              : compacto
+                ? t("adicionarCurto")
+                : t("adicionar")}
         </Botao>
       </div>
 

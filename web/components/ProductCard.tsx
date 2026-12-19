@@ -64,7 +64,7 @@ export default function ProductCard({ produto }: { produto: ProdutoPublico }) {
       </div>
 
       <div className="flex flex-1 flex-col border-t border-marca-cinza-100 p-3.5 sm:p-5">
-        <h3 className="text-sm leading-snug font-medium text-marca-preto sm:text-[15px]">
+        <h3 className="text-sm leading-snug font-medium text-marca-preto [overflow-wrap:anywhere] sm:text-[15px]">
           <Link
             href={`/${locale}/catalogo/${produto.slug}`}
             className="link-cartao after:absolute after:inset-0 after:z-0 after:content-[''] focus-visible:outline-none"
@@ -142,7 +142,6 @@ function AreaPreco({ produto, noCarrinho }: { produto: ProdutoPublico; noCarrinh
               produtoId={produto.id}
               nomeProduto={produto.nome}
               compacto
-              rotuloAdicionar={noCarrinho > 0 ? t("adicionarMais") : undefined}
             />
           </div>
         </div>

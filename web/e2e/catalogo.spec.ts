@@ -171,13 +171,34 @@ test("cartão mostra quantos já estão no carrinho e continua deixando adiciona
   await expect(cartao.getByTestId("no-carrinho")).toHaveText("3 no carrinho");
   await expect(cartao.getByTestId("selo-carrinho")).toHaveAccessibleName("3 no carrinho");
 
-  // Depois de recarregar continua marcado, e o botão vira "Adicionar mais".
+  // Depois de recarregar continua marcado; o botão segue "Adicionar" (rótulo maior espremia a quantidade).
   await page.reload();
   await page.getByLabel("Buscar produto").fill(`K${sufixo}`);
   await expect(cartao.getByTestId("no-carrinho")).toHaveText("3 no carrinho");
-  await expect(cartao.getByRole("button", { name: `Adicionar ${nome} ao carrinho` })).toContainText(
-    "Adicionar mais",
-  );
+  await expect(cartao.getByRole("button", { name: `Adicionar ${nome} ao carrinho` })).toHaveText("Adicionar");
+});
+
+test("cartão no carrinho mantém a quantidade visível e o nome longo dentro do cartão", async ({ page }) => {
+  const u = await criarLojista();
+  // Nome real com códigos colados por barra: sem espaço para quebrar, vazava para fora do cartão.
+  const nome = `Módulo Multimodelos BRB39/CRB36/CRG36/CRB39/CRM45/CRM47/CRM50 ${sufixo}`;
+  await novoProduto({ codigo: `QL${sufixo}`, nome, preco: 49.9 });
+  await logar(page, u);
+  await page.getByLabel("Buscar produto").fill(`QL${sufixo}`);
+
+  const cartao = page.getByRole("article").filter({ hasText: nome });
+  await cartao.getByRole("button", { name: `Adicionar ${nome} ao carrinho` }).click();
+  await expect(cartao.getByTestId("no-carrinho")).toHaveText("1 no carrinho");
+
+  const titulo = await cartao
+    .getByRole("heading")
+    .evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+  expect(titulo.scroll).toBeLessThanOrEqual(titulo.client);
+
+  const campo = cartao.getByLabel(`Quantidade de ${nome}`, { exact: true });
+  await expect(campo).toHaveValue("1");
+  const largura = await campo.evaluate((el) => el.getBoundingClientRect().width);
+  expect(largura).toBeGreaterThanOrEqual(24);
 });
 
 test("produto sem preço aparece como sob consulta no cartão, sem botão de adicionar", async ({ page }) => {

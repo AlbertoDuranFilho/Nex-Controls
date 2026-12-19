@@ -33,6 +33,7 @@ import {
   simularCarrinho,
 } from "@/lib/carrinho";
 import type { InfoItem, ItemSimulacao, Simulacao } from "@/lib/carrinho";
+import { buscarMeuCadastro, linhasEndereco } from "@/lib/conta";
 import { somarQuantidades, useContagemCarrinho } from "@/lib/contagem-carrinho";
 import { mensagemBloqueio, mensagemCupom } from "@/lib/mensagens-carrinho";
 import { notificarPedidoEmSegundoPlano } from "@/lib/pedidos";
@@ -122,10 +123,24 @@ function ConteudoCarrinho() {
       });
   }, [definirContagem]);
 
-  // Ao abrir a aba (o carrinho pode ter mudado no catálogo ou no site), relê o resumo.
+  // Endereço de entrega da conta (quadro "Entregar em"). undefined = ainda não carregou;
+  // falha de rede mantém o último valor (o botão continua obedecendo ao bloqueio sem_endereco).
+  const [endereco, setEndereco] = useState<string[] | null | undefined>(undefined);
+  const carregarEndereco = useCallback(() => {
+    if (!usuarioId) return;
+    void buscarMeuCadastro(usuarioId)
+      .then((c) => {
+        if (vivo.current) setEndereco(c ? linhasEndereco(c) : null);
+      })
+      .catch(() => {});
+  }, [usuarioId]);
+
+  // Ao abrir a aba (o carrinho pode ter mudado no catálogo ou no site), relê o resumo e o endereço
+  // (a tela de endereço volta para cá depois de salvar).
   useFocusEffect(
     useCallback(() => {
       focado.current = true;
+      carregarEndereco();
       if (!ocupadoRef.current) {
         void recalcular(cupomRef.current).then((r) => {
           if (r.ok && vivo.current) setConcluido(null);
@@ -134,17 +149,20 @@ function ConteudoCarrinho() {
       return () => {
         focado.current = false;
       };
-    }, [recalcular]),
+    }, [recalcular, carregarEndereco]),
   );
 
   // Voltou ao app com a aba aberta (ex.: do navegador, depois de cadastrar o endereço no site;
   // no Android o navegador do app não avisa quando fecha): relê o resumo.
   useEffect(() => {
     const assinatura = AppState.addEventListener("change", (estado) => {
-      if (estado === "active" && focado.current && !ocupadoRef.current) void recalcular(cupomRef.current);
+      if (estado === "active" && focado.current && !ocupadoRef.current) {
+        void recalcular(cupomRef.current);
+        carregarEndereco();
+      }
     });
     return () => assinatura.remove();
-  }, [recalcular]);
+  }, [recalcular, carregarEndereco]);
 
   async function executar(acao: () => Promise<void>) {
     if (ocupadoRef.current) return;
@@ -356,9 +374,11 @@ function ConteudoCarrinho() {
   else if (c.situacao === "pior") msgCupom = t.cupomPior(c.codigo ?? "");
   else if (c.situacao === "invalido") msgCupom = mensagemCupom(c.motivo ?? "", c.valor_minimo);
 
-  const bloqueios = sim.bloqueios.filter((b) => b !== "carrinho_vazio");
+  const bloqueiosAtivos = sim.bloqueios.filter((b) => b !== "carrinho_vazio");
+  // "Sem endereço" aparece no quadro "Entregar em", não na lista; mas continua bloqueando o pedido.
+  const bloqueios = bloqueiosAtivos.filter((b) => b !== "sem_endereco");
   const obsLonga = observacao.length > LIMITE_OBSERVACAO;
-  const bloqueado = bloqueios.length > 0 || c.situacao === "invalido" || obsLonga;
+  const bloqueado = bloqueiosAtivos.length > 0 || c.situacao === "invalido" || obsLonga;
   const ocupado = pendente || enviando;
   const totalItens = somarQuantidades(sim.itens);
   const rotuloDesconto = sim.desconto_origem === "cupom" ? t.descontoCupom(c.codigo ?? "") : t.descontoCliente;
@@ -497,21 +517,37 @@ function ConteudoCarrinho() {
                 <TriangleAlert size={16} color={cores.preto} strokeWidth={2} />
                 <View style={estilos.bloqueioCorpo}>
                   <Text style={estilos.bloqueioTexto}>{mensagemBloqueio(b)}</Text>
-                  {b === "sem_endereco" ? (
-                    <Pressable
-                      onPress={() => router.push("/endereco")}
-                      accessibilityRole="link"
-                      hitSlop={8}
-                      style={[estilos.link, estilos.linkEndereco]}
-                      testID="cadastrar-endereco"
-                    >
-                      <MapPin size={14} color={cores.preto} strokeWidth={2} />
-                      <Text style={estilos.linkTexto}>{t.cadastrarEndereco}</Text>
-                    </Pressable>
-                  ) : null}
                 </View>
               </View>
             ))}
+          </View>
+        ) : null}
+
+        {endereco !== undefined || bloqueiosAtivos.includes("sem_endereco") ? (
+          <View style={[estilos.entrega, !endereco && estilos.entregaFalta]} testID="entregar-em">
+            <View style={estilos.entregaCabecalho}>
+              <View style={estilos.entregaTitulo}>
+                <MapPin size={16} color={cores.preto} strokeWidth={2} />
+                <Text style={estilos.entregaTituloTexto}>{t.entregarEm}</Text>
+              </View>
+              <Pressable
+                onPress={() => router.push("/endereco")}
+                accessibilityRole="link"
+                hitSlop={8}
+                testID={endereco ? "alterar-endereco" : "cadastrar-endereco"}
+              >
+                <Text style={estilos.linkTexto}>{endereco ? t.alterarEndereco : t.cadastrarEndereco}</Text>
+              </Pressable>
+            </View>
+            {endereco ? (
+              endereco.map((linha) => (
+                <Text key={linha} style={estilos.entregaLinha}>
+                  {linha}
+                </Text>
+              ))
+            ) : (
+              <Text style={estilos.entregaLinha}>{t.semEnderecoTexto}</Text>
+            )}
           </View>
         ) : null}
 
@@ -773,7 +809,6 @@ const estilos = StyleSheet.create({
   textoCupom: { fontSize: fontes.tamanho.pequeno, color: cores.cinza800, lineHeight: 18 },
   textoAlerta: { color: cores.erro },
   link: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
-  linkEndereco: { flexDirection: "row", alignItems: "center", gap: espacos.xs },
   linkTexto: {
     fontSize: fontes.tamanho.pequeno,
     fontWeight: fontes.peso.semibold,
@@ -807,6 +842,23 @@ const estilos = StyleSheet.create({
     letterSpacing: -0.4,
     fontVariant: ["tabular-nums"],
   },
+  entrega: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: cores.borda,
+    borderRadius: raios.cartaoPequeno,
+    padding: espacos.md,
+    marginTop: espacos.md,
+  },
+  entregaFalta: { borderStyle: "dashed", backgroundColor: cores.cinza100 },
+  entregaCabecalho: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  entregaTitulo: { flexDirection: "row", alignItems: "center", gap: 6 },
+  entregaTituloTexto: { fontSize: fontes.tamanho.corpo, fontWeight: fontes.peso.semibold, color: cores.texto },
+  entregaLinha: { fontSize: 13, lineHeight: 20, color: cores.textoFraco },
   bloqueios: {
     gap: espacos.sm,
     paddingLeft: espacos.md,

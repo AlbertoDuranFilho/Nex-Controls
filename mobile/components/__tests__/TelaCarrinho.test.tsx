@@ -80,6 +80,16 @@ function simulacao(parcial: Partial<Simulacao> = {}): Simulacao {
   };
 }
 
+const enderecoCompleto = {
+  cep: "50000000",
+  logradouro: "Rua A",
+  numero: "10",
+  complemento: "Sala 5",
+  bairro: "Centro",
+  cidade: "Recife",
+  uf: "PE",
+};
+
 let simAtual: Simulacao;
 let respostaCriar: unknown;
 
@@ -192,12 +202,28 @@ describe("Carrinho", () => {
     expect(fetchFalso).not.toHaveBeenCalled();
   });
 
-  it("sem endereço: mensagem do site, link para cadastrar no app e botão desabilitado", async () => {
+  it("sem endereço: quadro Entregar em com Cadastrar endereço e botão desabilitado", async () => {
     simAtual = simulacao({ bloqueios: ["sem_endereco"] });
+    falso.respostas.lojistas = { data: { ...enderecoCompleto, bairro: null }, error: null };
     await abrir();
-    expect(screen.getByText(carrinhoSite.bloqueioSemEndereco)).toBeTruthy();
+    const quadro = await screen.findByTestId("entregar-em");
+    expect(quadro).toHaveTextContent(carrinhoSite.entregarEm, { exact: false });
+    expect(quadro).toHaveTextContent(carrinhoSite.semEnderecoTexto, { exact: false });
+    // o aviso não se repete na lista de bloqueios
+    expect(screen.queryByText(carrinhoSite.bloqueioSemEndereco)).toBeNull();
     expect(screen.getByTestId("gerar-pedido")).toBeDisabled();
     await fireEvent.press(screen.getByTestId("cadastrar-endereco"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/endereco");
+  });
+
+  it("com endereço: quadro Entregar em mostra o endereço e Alterar abre a tela de endereço", async () => {
+    falso.respostas.lojistas = { data: enderecoCompleto, error: null };
+    await abrir();
+    const quadro = await screen.findByTestId("entregar-em");
+    expect(quadro).toHaveTextContent("Rua A, 10, Sala 5", { exact: false });
+    expect(quadro).toHaveTextContent("Centro — Recife/PE", { exact: false });
+    expect(quadro).toHaveTextContent("CEP 50000-000", { exact: false });
+    await fireEvent.press(screen.getByTestId("alterar-endereco"));
     expect(mockRouter.push).toHaveBeenCalledWith("/endereco");
   });
 
@@ -365,6 +391,23 @@ describe("Carrinho: correções da revisão", () => {
     await waitFor(() => expect(screen.getByTestId("gerar-pedido")).not.toBeDisabled());
     expect(simulacoes()).toBe(antes + 1);
     // o AppState do jest-expo já é um mock: volta a implementação dele (mockRestore a apagaria)
+    espiao.mockImplementation(() => ({ remove: jest.fn() }) as never);
+  });
+
+  it("ao voltar para o app, relê também o endereço do quadro Entregar em", async () => {
+    const ouvintes: ((e: string) => void)[] = [];
+    const espiao = jest.spyOn(AppState, "addEventListener").mockImplementation((_tipo, f) => {
+      ouvintes.push(f as (e: string) => void);
+      return { remove: jest.fn() } as never;
+    });
+    falso.respostas.lojistas = { data: enderecoCompleto, error: null };
+    await abrir();
+    expect(await screen.findByTestId("entregar-em")).toHaveTextContent("Rua A, 10, Sala 5", { exact: false });
+    falso.respostas.lojistas = { data: { ...enderecoCompleto, numero: "2000" }, error: null };
+    await act(async () => ouvintes.forEach((f) => f("active")));
+    await waitFor(() =>
+      expect(screen.getByTestId("entregar-em")).toHaveTextContent("Rua A, 2000, Sala 5", { exact: false }),
+    );
     espiao.mockImplementation(() => ({ remove: jest.fn() }) as never);
   });
 

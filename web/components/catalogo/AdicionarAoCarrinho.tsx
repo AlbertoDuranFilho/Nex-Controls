@@ -133,7 +133,8 @@ export default function AdicionarAoCarrinho({
           // flex-1 só na linha: em coluna o flex-basis 0 achataria o botão.
           className={compacto ? "w-full px-3 @[15rem]:w-auto @[15rem]:flex-1" : "w-full sm:w-auto sm:flex-1"}
         >
-          {pendente
+          {/* No cartão o rótulo não muda ao carregar (o ícone girando avisa): "Adicionando..." não cabia. */}
+          {pendente && !compacto
             ? t("adicionando")
             : confirmado
               ? t("adicionadoCurto")

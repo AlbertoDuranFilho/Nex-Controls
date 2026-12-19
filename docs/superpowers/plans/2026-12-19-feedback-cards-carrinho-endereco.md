@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Branch `email-assinatura` (PR #12). Commits em português com gitmoji, terminando com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Branch `feedback-cards` (PR próprio; o #12 já foi mergeado só com os e-mails). Commits em português com gitmoji, terminando com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Visual preto e branco da Nex (tokens `marca-*` no site, `cores.*` no app). Nada de azul.
 - Textos do site nos três idiomas (`web/messages/{pt,en,es}.json`); app só em português (`mobile/constants/textos.ts`).
 - Textos pt exatos: "{quantidade} no carrinho", "Adicionar mais", "Entregar em", "Alterar", "Cadastrar endereço" (já existe), "Você ainda não cadastrou um endereço de entrega.", "Depois de salvar, você volta para o carrinho.".

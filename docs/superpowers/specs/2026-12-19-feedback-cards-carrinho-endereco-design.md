@@ -1,7 +1,7 @@
 # Feedback de uso: cards, carrinho e endereço — design
 
 Aprovado pelo Alberto em 2026-12-19, a partir da prévia `Downloads/nex-opcoes/index.html`
-(partes 1, 2 e 4). Vai no mesmo PR da assinatura dos e-mails (#12, branch `email-assinatura`).
+(partes 1, 2 e 4). Vai no PR do branch `feedback-cards` (o #12, dos e-mails, já foi mergeado).
 
 ## Por quê
 

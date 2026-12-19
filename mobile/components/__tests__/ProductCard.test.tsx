@@ -34,8 +34,13 @@ const produto: ProdutoPublico = {
 
 const semNbsp = (s: string) => s.replace(/ /g, " ");
 
-async function renderizar(estado: EstadoPreco, p: ProdutoPublico = produto, onPress = jest.fn()) {
-  await render(<ProductCard produto={p} estado={estado} onPress={onPress} />);
+async function renderizar(
+  estado: EstadoPreco,
+  p: ProdutoPublico = produto,
+  onPress = jest.fn(),
+  quantidadeNoCarrinho?: number,
+) {
+  await render(<ProductCard produto={p} estado={estado} onPress={onPress} quantidadeNoCarrinho={quantidadeNoCarrinho} />);
   return onPress;
 }
 
@@ -46,6 +51,24 @@ beforeEach(() => {
 });
 
 describe("ProductCard", () => {
+  const comPreco: EstadoPreco = { tipo: "preco", tabela: 80, final: 80, desconto: 0 };
+
+  it("já no carrinho: borda preta, selo e linha com a quantidade", async () => {
+    await renderizar(comPreco, produto, jest.fn(), 3);
+    expect(screen.getByTestId("no-carrinho")).toHaveTextContent("3 no carrinho");
+    expect(screen.getByTestId("selo-carrinho")).toHaveTextContent("3");
+    const estilo = [screen.getByTestId("cartao-p1").props.style].flat(Infinity);
+    expect(estilo).toEqual(expect.arrayContaining([expect.objectContaining({ borderWidth: 2 })]));
+  });
+
+  it("fora do carrinho ou sem preço não mostra o destaque", async () => {
+    await renderizar(comPreco, produto, jest.fn(), 0);
+    expect(screen.queryByTestId("no-carrinho")).toBeNull();
+    await renderizar({ tipo: "consulta" }, produto, jest.fn(), 2);
+    expect(screen.queryByTestId("no-carrinho")).toBeNull();
+    expect(screen.queryByTestId("selo-carrinho")).toBeNull();
+  });
+
   it("mantém o layout: nome inteiro (sem limite de linhas), código e descrição; abre o produto", async () => {
     const onPress = await renderizar({ tipo: "visitante" });
     expect(screen.getByTestId("nome-produto").props.numberOfLines).toBeUndefined();

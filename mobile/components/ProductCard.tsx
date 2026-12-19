@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { ImageOff } from "lucide-react-native";
+import { Check, ImageOff, ShoppingCart } from "lucide-react-native";
 import { memo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BlocoCompra } from "@/components/Preco";
@@ -13,6 +13,8 @@ type Props = {
   produto: ProdutoPublico;
   estado: EstadoPreco;
   onPress?: () => void;
+  /** unidades já no carrinho; com preço e > 0 o cartão ganha o destaque */
+  quantidadeNoCarrinho?: number;
 };
 
 /** Miniatura 80×80; sem imagem (ou se falhar ao carregar) mostra um ícone no lugar. */
@@ -47,10 +49,11 @@ export function Miniatura({ url, tamanho = 80 }: { url: string | undefined; tama
  * Cartão do catálogo: mesmo layout do app antigo (horizontal, imagem 80×80 à esquerda,
  * nome em negrito, código em etiqueta preta, linha de descrição cinza), mais o bloco de compra.
  */
-function ProductCardBase({ produto, estado, onPress }: Props) {
+function ProductCardBase({ produto, estado, onPress, quantidadeNoCarrinho = 0 }: Props) {
   const descricao = produto.destaque || produto.compatibilidade || produto.descricao;
+  const noCarrinho = estado.tipo === "preco" && quantidadeNoCarrinho > 0 ? quantidadeNoCarrinho : 0;
   return (
-    <View style={estilos.cartao} testID={`cartao-${produto.id}`}>
+    <View style={[estilos.cartao, noCarrinho > 0 && estilos.cartaoNoCarrinho]} testID={`cartao-${produto.id}`}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
@@ -67,6 +70,16 @@ function ProductCardBase({ produto, estado, onPress }: Props) {
           <View style={estilos.selos}>
             <Selo texto={produto.codigo} formato="etiqueta" variante="escuro" style={estilos.codigo} />
             {produto.lancamento ? <Selo texto={textos.catalogo.lancamento} variante="escuro" style={estilos.codigo} /> : null}
+            {noCarrinho > 0 ? (
+              <View
+                style={estilos.seloCarrinho}
+                testID="selo-carrinho"
+                accessibilityLabel={textos.catalogo.noCarrinho(noCarrinho)}
+              >
+                <ShoppingCart size={12} color={cores.branco} strokeWidth={2.2} />
+                <Text style={estilos.seloCarrinhoTexto}>{noCarrinho > 99 ? "99+" : noCarrinho}</Text>
+              </View>
+            ) : null}
           </View>
           {descricao ? (
             <Text style={estilos.descricao} numberOfLines={1}>
@@ -77,6 +90,12 @@ function ProductCardBase({ produto, estado, onPress }: Props) {
       </Pressable>
       {estado.tipo !== "erro" ? (
         <View style={estilos.rodape}>
+          {noCarrinho > 0 ? (
+            <View style={estilos.linhaCarrinho} testID="no-carrinho">
+              <Check size={14} color={cores.texto} strokeWidth={2.5} />
+              <Text style={estilos.linhaCarrinhoTexto}>{textos.catalogo.noCarrinho(noCarrinho)}</Text>
+            </View>
+          ) : null}
           <BlocoCompra estado={estado} produtoId={produto.id} variante="compacto" />
         </View>
       ) : null}
@@ -96,6 +115,31 @@ const estilos = StyleSheet.create({
     marginBottom: espacos.md,
     ...sombras.cartao,
   },
+  // Mesmo destaque do site: borda preta mais grossa.
+  cartaoNoCarrinho: { borderWidth: 2, borderColor: cores.texto },
+  seloCarrinho: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: cores.texto,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginBottom: 6,
+  },
+  seloCarrinhoTexto: { color: cores.branco, fontSize: 11, fontWeight: fontes.peso.semibold },
+  linhaCarrinho: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    backgroundColor: cores.cinza100,
+    borderRadius: raios.pequeno,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginBottom: espacos.sm,
+  },
+  linhaCarrinhoTexto: { fontSize: 13, fontWeight: fontes.peso.medio, color: cores.texto },
   topo: {
     flexDirection: "row",
     alignItems: "center",

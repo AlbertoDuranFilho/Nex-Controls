@@ -58,6 +58,7 @@ export const textos = {
   },
   catalogo: {
     titulo: "Catálogo",
+    noCarrinho: (n: number) => `${n} no carrinho`,
     lancamento: "Lançamento",
     entreParaVerPrecos: "Entre para ver preços",
     sobConsulta: "Sob consulta",

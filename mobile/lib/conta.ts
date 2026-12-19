@@ -63,12 +63,16 @@ export function formatarCep(v: string | null | undefined): string | null {
 
 /** Endereço em linhas (mesmos campos do site), ou null se o endereço não está completo. */
 export function linhasEndereco(c: MeuCadastro): string[] | null {
-  if (!c.logradouro || !c.numero || !c.bairro || !c.cidade || !c.uf || !c.cep) return null;
-  const complemento = c.complemento ? `, ${c.complemento}` : "";
+  // Mesma regra do bloqueio sem_endereco do banco: campo só com espaços conta como vazio.
+  const [logradouro, numero, bairro, cidade, uf, cep] = [c.logradouro, c.numero, c.bairro, c.cidade, c.uf, c.cep].map(
+    (v) => (v ?? "").trim(),
+  );
+  if (!logradouro || !numero || !bairro || !cidade || !uf || !cep) return null;
+  const complemento = (c.complemento ?? "").trim();
   return [
-    `${c.logradouro}, ${c.numero}${complemento}`,
-    `${c.bairro} — ${c.cidade}/${c.uf}`,
-    `CEP ${formatarCep(c.cep)}`,
+    `${logradouro}, ${numero}${complemento ? `, ${complemento}` : ""}`,
+    `${bairro} — ${cidade}/${uf}`,
+    `CEP ${formatarCep(cep)}`,
   ];
 }
 

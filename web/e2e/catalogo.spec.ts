@@ -201,6 +201,38 @@ test("cartão no carrinho mantém a quantidade visível e o nome longo dentro do
   expect(largura).toBeGreaterThanOrEqual(24);
 });
 
+test("botão do cartão não passa da borda enquanto adiciona", async ({ page }) => {
+  const u = await criarLojista();
+  const nome = `Placa Adicionando ${sufixo}`;
+  await novoProduto({ codigo: `ZD${sufixo}`, nome, preco: 98 });
+  await logar(page, u);
+  await page.getByLabel("Buscar produto").fill(`ZD${sufixo}`);
+
+  const cartao = page.getByRole("article").filter({ hasText: nome });
+  const botao = cartao.getByRole("button", { name: `Adicionar ${nome} ao carrinho` });
+  await expect(cartao.getByText(/R\$\s98,00/)).toBeVisible();
+
+  // Segura a ação do servidor para medir o botão no estado "carregando".
+  let soltar = () => {};
+  const segurando = new Promise<void>((r) => (soltar = r));
+  await page.route("**/*", async (rota) => {
+    if (rota.request().method() === "POST" && rota.request().headers()["next-action"]) await segurando;
+    await rota.continue();
+  });
+  await botao.click();
+  await expect(botao).toHaveAttribute("aria-busy", "true");
+
+  const medidas = await cartao.evaluate((el) => {
+    const b = el.querySelector("button[aria-busy=true]")!.getBoundingClientRect();
+    const c = el.getBoundingClientRect();
+    return { botao: b.right, cartao: c.right };
+  });
+  expect(medidas.botao).toBeLessThanOrEqual(medidas.cartao);
+
+  soltar();
+  await expect(cartao.getByTestId("no-carrinho")).toHaveText("1 no carrinho");
+});
+
 test("produto sem preço aparece como sob consulta no cartão, sem botão de adicionar", async ({ page }) => {
   const u = await criarLojista();
   const nome = `Placa Consulta ${sufixo}`;

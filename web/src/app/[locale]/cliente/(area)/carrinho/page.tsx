@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { CircleAlert, ShoppingCart } from "lucide-react";
 import Carrinho from "@/components/carrinho/Carrinho";
 import { CabecalhoConta } from "@/components/conta/CartaoConta";
+import { linhasEnderecoEntrega } from "@/lib/conta/endereco-entrega";
+import { buscarMeuCadastro } from "@/lib/conta/meu-cadastro";
 import { miniaturasProdutos } from "@/services/catalogo";
 import { simularCarrinho } from "@/services/carrinho";
 
@@ -13,7 +15,7 @@ type Props = { params: Promise<{ locale: string }> };
 export default async function CarrinhoPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "carrinho" });
-  const r = await simularCarrinho();
+  const [r, cadastro] = await Promise.all([simularCarrinho(), buscarMeuCadastro()]);
   if (!r.ok && r.motivo === "sem_sessao") redirect(`/${locale}/cliente/login`);
   // Miniaturas e links só para exibir; o carrinho em si vem todo de simular_pedido.
   const miniaturas = r.ok ? await miniaturasProdutos(r.sim.itens.map((i) => i.produto_id)) : {};
@@ -22,7 +24,12 @@ export default async function CarrinhoPage({ params }: Props) {
     <div className="space-y-6">
       <CabecalhoConta icone={ShoppingCart} titulo={t("titulo")} />
       {r.ok ? (
-        <Carrinho locale={locale} inicial={r.sim} miniaturas={miniaturas} />
+        <Carrinho
+          locale={locale}
+          inicial={r.sim}
+          miniaturas={miniaturas}
+          endereco={cadastro ? linhasEnderecoEntrega(cadastro) : null}
+        />
       ) : (
         <p
           role="alert"

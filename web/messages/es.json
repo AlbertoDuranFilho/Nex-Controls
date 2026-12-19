@@ -229,7 +229,8 @@
       "salvar": "Guardar",
       "buscando": "Buscando código postal…",
       "naoEncontrado": "No encontramos el CEP, complete manualmente.",
-      "descricao": "Dirección utilizada para entregar sus pedidos."
+      "descricao": "Dirección utilizada para entregar sus pedidos.",
+      "voltaCarrinho": "Después de guardar, vuelves al carrito."
     },
     "email": {
       "titulo": "Correo de acceso",
@@ -414,6 +415,9 @@
     "bloqueioErro": "No fue posible generar el pedido ahora. Inténtalo de nuevo.",
     "erroObservacaoLonga": "La observación puede tener como máximo 500 caracteres.",
     "cadastrarEndereco": "Registrar dirección",
+    "entregarEm": "Entregar en",
+    "alterarEndereco": "Cambiar",
+    "semEnderecoTexto": "Aún no registraste una dirección de entrega.",
     "erroGerarIncerto": "No fue posible confirmar el pedido. Revisa Mis pedidos antes de intentarlo de nuevo.",
     "irMeusPedidos": "Ir a Mis pedidos",
     "erroCarregar": "No fue posible cargar el carrito. Inténtalo de nuevo en unos instantes.",

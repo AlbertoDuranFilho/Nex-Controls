@@ -229,7 +229,8 @@
       "salvar": "Save",
       "buscando": "Looking up postal code…",
       "naoEncontrado": "We could not find this postal code, please fill in manually.",
-      "descricao": "Address used to deliver your orders."
+      "descricao": "Address used to deliver your orders.",
+      "voltaCarrinho": "After saving, you'll go back to the cart."
     },
     "email": {
       "titulo": "Login email",
@@ -414,6 +415,9 @@
     "bloqueioErro": "Could not place the order right now. Please try again.",
     "erroObservacaoLonga": "Notes can have at most 500 characters.",
     "cadastrarEndereco": "Add address",
+    "entregarEm": "Deliver to",
+    "alterarEndereco": "Change",
+    "semEnderecoTexto": "You haven't added a delivery address yet.",
     "erroGerarIncerto": "We could not confirm the order. Check My orders before trying again.",
     "irMeusPedidos": "Go to My orders",
     "erroCarregar": "Could not load the cart. Please try again in a moment.",

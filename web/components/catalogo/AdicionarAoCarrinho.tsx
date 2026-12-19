@@ -29,10 +29,13 @@ export default function AdicionarAoCarrinho({
   produtoId,
   nomeProduto,
   compacto = false,
+  rotuloAdicionar,
 }: {
   produtoId: string;
   nomeProduto: string;
   compacto?: boolean;
+  /** Troca o rótulo visível do botão (ex.: "Adicionar mais" quando já está no carrinho). */
+  rotuloAdicionar?: string;
 }) {
   const t = useTranslations("catalog");
   const locale = useLocale();
@@ -137,9 +140,7 @@ export default function AdicionarAoCarrinho({
             ? t("adicionando")
             : confirmado
               ? t("adicionadoCurto")
-              : compacto
-                ? t("adicionarCurto")
-                : t("adicionar")}
+              : (rotuloAdicionar ?? (compacto ? t("adicionarCurto") : t("adicionar")))}
         </Botao>
       </div>
 

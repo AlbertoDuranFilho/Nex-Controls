@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useLocale, useTranslations } from "next-intl";
 import Selo from "@/components/ui/Selo";
 import { formatarMoeda } from "@/lib/formatar";
+import QuantidadesCarrinho from "@/components/catalogo/QuantidadesCarrinho";
 import { createClient } from "@/lib/supabase/client";
 
 export type EstadoPreco =
@@ -71,7 +72,11 @@ export default function PrecosCatalogo({ ids, children }: { ids: string[]; child
     };
   }, [chave]);
 
-  return <Contexto.Provider value={precos}>{children}</Contexto.Provider>;
+  return (
+    <Contexto.Provider value={precos}>
+      <QuantidadesCarrinho>{children}</QuantidadesCarrinho>
+    </Contexto.Provider>
+  );
 }
 
 /** Preço final em destaque; com desconto, preço de tabela riscado e selo "-X%". */

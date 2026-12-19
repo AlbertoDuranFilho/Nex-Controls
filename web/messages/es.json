@@ -108,6 +108,8 @@
     "sobConsultaCurto": "A consultar",
     "adicionarCurto": "Agregar",
     "adicionarProduto": "Agregar {nome} al carrito",
+    "noCarrinho": "{quantidade} en el carrito",
+    "adicionarMais": "Agregar más",
     "adicionadoCurto": "Agregado",
     "quantidadeDe": "Cantidad de {nome}",
     "diminuir": "Disminuir",

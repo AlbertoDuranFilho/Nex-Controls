@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, ImageOff, Lock, MessageCircle } from "lucide-react";
+import { ArrowRight, Check, ImageOff, Lock, MessageCircle, ShoppingCart } from "lucide-react";
 import AdicionarAoCarrinho from "@/components/catalogo/AdicionarAoCarrinho";
 import { usePreco, ValorPreco } from "@/components/catalogo/PrecosCatalogo";
+import { useQuantidadeNoCarrinho } from "@/components/catalogo/QuantidadesCarrinho";
 import SeloLancamento from "@/components/catalogo/SeloLancamento";
 import Botao from "@/components/ui/Botao";
 import { imagemNaoOtimizada } from "@/lib/imagem";
@@ -15,10 +16,15 @@ import type { ProdutoPublico } from "@/services/catalogo";
 // de compra fica acima dele (z-10), então não há botão dentro de <a>.
 export default function ProductCard({ produto }: { produto: ProdutoPublico }) {
   const locale = useLocale();
+  const t = useTranslations("catalog");
   const img = produto.imagens[0];
+  // Destaque de "já no carrinho" só para quem vê preço (lojista ativo).
+  const comPreco = usePreco(produto.id).tipo === "preco";
+  const noCarrinho = useQuantidadeNoCarrinho(produto.id);
+  const destacar = comPreco && noCarrinho > 0;
 
   return (
-    <article className="group/cartao @container relative flex h-full flex-col overflow-hidden rounded-2xl border border-marca-cinza-200 bg-marca-branco shadow-sm transition duration-300 hover:-translate-y-1 hover:border-marca-cinza-300 hover:shadow-lg has-[.link-cartao:focus-visible]:ring-2 has-[.link-cartao:focus-visible]:ring-marca-preto has-[.link-cartao:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <article className={`group/cartao @container relative flex h-full flex-col overflow-hidden rounded-2xl bg-marca-branco transition duration-300 hover:-translate-y-1 hover:shadow-lg ${destacar ? "border-2 border-marca-preto shadow-md" : "border border-marca-cinza-200 shadow-sm hover:border-marca-cinza-300"} has-[.link-cartao:focus-visible]:ring-2 has-[.link-cartao:focus-visible]:ring-marca-preto has-[.link-cartao:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}>
       <div className="relative aspect-square overflow-hidden border-b border-marca-cinza-100 bg-marca-branco">
         {img ? (
           <Image
@@ -38,6 +44,23 @@ export default function ProductCard({ produto }: { produto: ProdutoPublico }) {
           {produto.codigo}
         </span>
         {produto.lancamento ? <SeloLancamento /> : null}
+        {destacar ? (
+          // Canto inferior: o superior direito é do selo de lançamento.
+          <span
+            data-testid="selo-carrinho"
+            role="img"
+            aria-label={t("noCarrinho", { quantidade: noCarrinho })}
+            className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-full bg-marca-preto text-marca-branco shadow-md"
+          >
+            <ShoppingCart aria-hidden className="size-4" />
+            <span
+              aria-hidden
+              className="absolute -top-1.5 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-marca-branco px-1 text-[10px] leading-none font-semibold text-marca-preto ring-[1.5px] ring-marca-preto"
+            >
+              {noCarrinho > 99 ? "99+" : noCarrinho}
+            </span>
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col border-t border-marca-cinza-100 p-3.5 sm:p-5">
@@ -50,14 +73,14 @@ export default function ProductCard({ produto }: { produto: ProdutoPublico }) {
           </Link>
         </h3>
         <div className="mt-auto pt-4">
-          <AreaPreco produto={produto} />
+          <AreaPreco produto={produto} noCarrinho={destacar ? noCarrinho : 0} />
         </div>
       </div>
     </article>
   );
 }
 
-function AreaPreco({ produto }: { produto: ProdutoPublico }) {
+function AreaPreco({ produto, noCarrinho }: { produto: ProdutoPublico; noCarrinho: number }) {
   const t = useTranslations("catalog");
   const locale = useLocale();
   const estado = usePreco(produto.id);
@@ -105,8 +128,22 @@ function AreaPreco({ produto }: { produto: ProdutoPublico }) {
       return (
         <div>
           <ValorPreco estado={estado} />
+          {noCarrinho > 0 ? (
+            <p
+              data-testid="no-carrinho"
+              className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-marca-cinza-100 px-2.5 py-1 text-[13px] font-medium text-marca-preto"
+            >
+              <Check aria-hidden className="size-3.5" />
+              {t("noCarrinho", { quantidade: noCarrinho })}
+            </p>
+          ) : null}
           <div className="relative z-10 mt-3">
-            <AdicionarAoCarrinho produtoId={produto.id} nomeProduto={produto.nome} compacto />
+            <AdicionarAoCarrinho
+              produtoId={produto.id}
+              nomeProduto={produto.nome}
+              compacto
+              rotuloAdicionar={noCarrinho > 0 ? t("adicionarMais") : undefined}
+            />
           </div>
         </div>
       );

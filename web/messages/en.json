@@ -108,6 +108,8 @@
     "sobConsultaCurto": "Price on request",
     "adicionarCurto": "Add",
     "adicionarProduto": "Add {nome} to cart",
+    "noCarrinho": "{quantidade} in cart",
+    "adicionarMais": "Add more",
     "adicionadoCurto": "Added",
     "quantidadeDe": "Quantity of {nome}",
     "diminuir": "Decrease",

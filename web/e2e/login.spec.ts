@@ -149,7 +149,7 @@ test("links do topo levam o idioma; menus da conta e SAC fecham quando o foco sa
   await expect(sair).toHaveCount(0);
 
   await nav.getByRole("button", { name: "SAC" }).click();
-  const email = nav.getByRole("link", { name: "comercial@nexcontrols.com" });
+  const email = nav.getByRole("link", { name: "contato@nexcontrols.com" });
   await email.focus();
   await page.keyboard.press("Tab");
   await expect(email).toHaveCount(0);

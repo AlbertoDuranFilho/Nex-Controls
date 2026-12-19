@@ -123,11 +123,25 @@ function observacaoHtml(p: PedidoEmail): string {
     : "";
 }
 
+// Endereço fixo de produção: o leitor de e-mail baixa a logo de fora, e os
+// deploys de preview da Vercel são protegidos (a imagem não abriria).
+const SITE = "https://www.nexcontrols.com";
+const RODAPE_TEXTO = ["", "—", "Nex Controls do Brasil", "nexcontrols.com"];
+
+/** Faixa preta com a logo no topo e rodapé com a empresa (padrão das assinaturas). */
 function envolver(conteudo: string): string {
   return (
-    '<div style="font-family:Arial,Helvetica,sans-serif;color:#111;max-width:640px">' +
-    conteudo +
-    '<p style="color:#666;font-size:12px;margin-top:24px">Nex Controls</p></div>'
+    '<div style="font-family:Arial,Helvetica,sans-serif;color:#111;background:#ffffff;max-width:640px;border:1px solid #e4e4e7">' +
+    '<div style="background:#0a0a0a;padding:18px 24px;text-align:center">' +
+    `<a href="${SITE}" style="text-decoration:none"><img src="${SITE}/images/email-logo.png" width="120" ` +
+    'alt="Nex Controls" style="display:inline-block;width:120px;height:auto;border:0;color:#ffffff"></a>' +
+    "</div>" +
+    `<div style="padding:8px 24px 16px">${conteudo}</div>` +
+    '<div style="border-top:1px solid #e4e4e7;padding:16px 24px;text-align:center;font-size:12px;line-height:18px;color:#71717a">' +
+    '<strong style="color:#0a0a0a">Nex Controls do Brasil</strong><br>' +
+    "Dúvidas? É só responder este e-mail.<br>" +
+    `<a href="${SITE}" style="color:#0a0a0a;text-decoration:none">nexcontrols.com</a>` +
+    "</div></div>"
   );
 }
 
@@ -153,6 +167,7 @@ export function montarEmailCliente(p: PedidoEmail): Email {
     "",
     "Entrega:",
     ...linhasEndereco(p),
+    ...RODAPE_TEXTO,
   ].join("\n");
 
   const html = envolver(
@@ -198,6 +213,7 @@ export function montarEmailNex(p: PedidoEmail, linkPainel: string): Email {
     ...(p.observacao ? ["", `Observação: ${p.observacao}`] : []),
     "",
     `Ver no painel: ${linkPainel}`,
+    ...RODAPE_TEXTO,
   ].join("\n");
 
   const html = envolver(
@@ -230,6 +246,7 @@ export function montarEmailNotaEmitida(p: {
     "",
     `Baixar a nota (DANFE): ${p.danfe_url}`,
     `Ver o pedido: ${p.linkPedido}`,
+    ...RODAPE_TEXTO,
   ].join("\n");
 
   const html = envolver(

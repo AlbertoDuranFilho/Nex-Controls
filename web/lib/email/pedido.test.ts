@@ -118,3 +118,29 @@ describe("montarEmailNotaEmitida", () => {
     expect(m.html).toContain("&lt;b&gt;Loja&lt;/b&gt;");
   });
 });
+
+describe("moldura dos e-mails", () => {
+  const nota = { cliente_nome: "Loja", numero: 7, danfe_url: "https://x.test/d", linkPedido: "https://x.test/p" };
+  const todos = () => [
+    montarEmailCliente(pedido),
+    montarEmailNex(pedido, "https://x.test/admin"),
+    montarEmailNotaEmitida(nota as Parameters<typeof montarEmailNotaEmitida>[0]),
+  ];
+
+  it("tem faixa preta com a logo branca publicada no site", () => {
+    for (const m of todos()) {
+      expect(m.html).toContain('src="https://www.nexcontrols.com/images/email-logo.png"');
+      expect(m.html).toContain('alt="Nex Controls"');
+      expect(m.html).toContain("background:#0a0a0a");
+    }
+  });
+
+  it("tem rodapé com a empresa e o site, no HTML e no texto", () => {
+    for (const m of todos()) {
+      expect(m.html).toContain("Nex Controls do Brasil");
+      expect(m.html).toContain('href="https://www.nexcontrols.com"');
+      expect(m.texto).toContain("Nex Controls do Brasil");
+      expect(m.texto).toContain("nexcontrols.com");
+    }
+  });
+});

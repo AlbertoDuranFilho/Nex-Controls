@@ -58,6 +58,7 @@ export const textos = {
   },
   catalogo: {
     titulo: "Catálogo",
+    noCarrinho: (n: number) => `${n} no carrinho`,
     lancamento: "Lançamento",
     entreParaVerPrecos: "Entre para ver preços",
     sobConsulta: "Sob consulta",
@@ -154,7 +155,10 @@ export const textos = {
     bloqueioItensInvalidos: "Há itens indisponíveis no carrinho. Remova-os para continuar.",
     bloqueioErro: "Não foi possível gerar o pedido agora. Tente novamente.",
     erroObservacaoLonga: "A observação pode ter no máximo 500 caracteres.",
-    cadastrarEndereco: "Cadastrar endereço no site",
+    cadastrarEndereco: "Cadastrar endereço",
+    entregarEm: "Entregar em",
+    alterarEndereco: "Alterar",
+    semEnderecoTexto: "Você ainda não cadastrou um endereço de entrega.",
     erroGerarIncerto:
       "Não foi possível confirmar o pedido. Verifique em Meus pedidos antes de tentar de novo.",
     irMeusPedidos: "Ir para Meus pedidos",

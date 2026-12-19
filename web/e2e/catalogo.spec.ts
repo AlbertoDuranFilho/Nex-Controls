@@ -155,6 +155,31 @@ test("lojista adiciona pelo cartão e o contador do carrinho muda", async ({ pag
   await expect(page.getByTestId("icone-carrinho")).toHaveAttribute("aria-label", "Carrinho: 2");
 });
 
+test("cartão mostra quantos já estão no carrinho e continua deixando adicionar", async ({ page }) => {
+  const u = await criarLojista();
+  const nome = `Placa No Carrinho ${sufixo}`;
+  await novoProduto({ codigo: `K${sufixo}`, nome, preco: 70 });
+  await logar(page, u);
+  await page.getByLabel("Buscar produto").fill(`K${sufixo}`);
+
+  const cartao = page.getByRole("article").filter({ hasText: nome });
+  await expect(cartao.getByText(/R\$\s70,00/)).toBeVisible();
+  await expect(cartao.getByTestId("no-carrinho")).toHaveCount(0);
+
+  await cartao.getByLabel(`Quantidade de ${nome}`, { exact: true }).fill("3");
+  await cartao.getByRole("button", { name: `Adicionar ${nome} ao carrinho` }).click();
+  await expect(cartao.getByTestId("no-carrinho")).toHaveText("3 no carrinho");
+  await expect(cartao.getByTestId("selo-carrinho")).toHaveAccessibleName("3 no carrinho");
+
+  // Depois de recarregar continua marcado, e o botão vira "Adicionar mais".
+  await page.reload();
+  await page.getByLabel("Buscar produto").fill(`K${sufixo}`);
+  await expect(cartao.getByTestId("no-carrinho")).toHaveText("3 no carrinho");
+  await expect(cartao.getByRole("button", { name: `Adicionar ${nome} ao carrinho` })).toContainText(
+    "Adicionar mais",
+  );
+});
+
 test("produto sem preço aparece como sob consulta no cartão, sem botão de adicionar", async ({ page }) => {
   const u = await criarLojista();
   const nome = `Placa Consulta ${sufixo}`;

@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAcao } from "@/lib/react/destravar-transicao";
 import { useTranslations } from "next-intl";
 import { salvarEndereco, type EstadoForm } from "@/services/minha-conta";
 import { buscarCep, normalizarCep } from "@/lib/validacao/cep";
 import { UFS, ufValida } from "@/lib/conta/campos";
 import { PLACEHOLDER, mascaraCep } from "@/lib/mascaras";
-import { Save } from "lucide-react";
+import { Info, Save } from "lucide-react";
 import { Campo, Retorno, Seletor } from "@/components/conta/Campo";
 import Botao from "@/components/ui/Botao";
 
@@ -23,9 +24,23 @@ export type DadosEndereco = {
 
 const inicial: EstadoForm = { status: "idle" };
 
-export default function FormEndereco({ locale, dados }: { locale: string; dados: DadosEndereco }) {
+export default function FormEndereco({
+  locale,
+  dados,
+  voltar = null,
+}: {
+  locale: string;
+  dados: DadosEndereco;
+  /** Veio do carrinho: ao salvar com sucesso, volta para lá. */
+  voltar?: "carrinho" | null;
+}) {
   const t = useTranslations("conta.endereco");
+  const router = useRouter();
   const [estado, action, pendente] = useAcao(salvarEndereco, inicial);
+
+  useEffect(() => {
+    if (voltar === "carrinho" && estado.status === "ok") router.push(`/${locale}/cliente/carrinho`);
+  }, [estado, voltar, locale, router]);
   const [v, setV] = useState({
     cep: mascaraCep(dados.cep),
     logradouro: dados.logradouro ?? "",
@@ -75,6 +90,12 @@ export default function FormEndereco({ locale, dados }: { locale: string; dados:
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="locale" value={locale} />
+      {voltar === "carrinho" && (
+        <p className="flex items-center gap-2 rounded-xl bg-marca-cinza-50 px-4 py-3 text-sm text-marca-preto">
+          <Info aria-hidden className="size-4 shrink-0" />
+          {t("voltaCarrinho")}
+        </p>
+      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2 sm:max-w-xs">
           <Campo

@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { PackageSearch, RefreshCw, Search, WifiOff, X } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -20,6 +20,7 @@ import { ALVO_MINIMO, cores, espacos, fontes, raios } from "@/constants/tema";
 import { textos } from "@/constants/textos";
 import { filtrarProdutos, listarProdutos } from "@/lib/catalogo";
 import type { ProdutoPublico } from "@/lib/catalogo";
+import { useContagemCarrinho } from "@/lib/contagem-carrinho";
 import { usePrecosCliente } from "@/lib/precos";
 import { useSessao } from "@/lib/sessao";
 
@@ -86,6 +87,15 @@ export default function TelaCatalogo() {
 
   const filtrados = useMemo(() => (produtos ? filtrarProdutos(produtos, busca) : []), [produtos, busca]);
 
+  // O carrinho pode ter mudado (no carrinho, no detalhe ou no site): relê ao abrir a aba.
+  const { quantidadeDe, atualizarContagem } = useContagemCarrinho();
+  useFocusEffect(
+    useCallback(() => {
+      void atualizarContagem();
+    }, [atualizarContagem]),
+  );
+  const extra = useMemo(() => ({ precos, quantidadeDe }), [precos, quantidadeDe]);
+
   const abrir = useCallback(
     (slug: string) => router.push({ pathname: "/produto/[slug]", params: { slug } }),
     [router],
@@ -93,9 +103,14 @@ export default function TelaCatalogo() {
 
   const renderItem: ListRenderItem<ProdutoPublico> = useCallback(
     ({ item }) => (
-      <ProductCard produto={item} estado={precos.estadoDe(item.id)} onPress={() => abrir(item.slug)} />
+      <ProductCard
+        produto={item}
+        estado={precos.estadoDe(item.id)}
+        quantidadeNoCarrinho={quantidadeDe(item.id)}
+        onPress={() => abrir(item.slug)}
+      />
     ),
-    [precos, abrir],
+    [precos, abrir, quantidadeDe],
   );
 
   const barraBusca = <BarraBusca valor={busca} onChange={setBusca} />;
@@ -144,7 +159,7 @@ export default function TelaCatalogo() {
         data={filtrados}
         keyExtractor={(p) => p.id}
         renderItem={renderItem}
-        extraData={precos}
+        extraData={extra}
         ListHeaderComponent={cabecalho}
         ListEmptyComponent={
           semProdutos ? (

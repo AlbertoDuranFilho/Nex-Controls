@@ -140,10 +140,38 @@ test("gerar pedido: redireciona, grava notificado_em e esvazia o carrinho", asyn
 
 test("lojista sem endereço vê o aviso e o botão desabilitado", async ({ page }) => {
   await cenario(page, { endereco: false });
-  await expect(page.getByText(/Cadastre seu endereço de entrega/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Cadastrar endereço" })).toHaveAttribute(
+  const entrega = page.getByTestId("entregar-em");
+  await expect(entrega).toContainText("Você ainda não cadastrou um endereço de entrega.");
+  await expect(entrega.getByRole("link", { name: "Cadastrar endereço" })).toHaveAttribute(
     "href",
-    "/pt/cliente/endereco",
+    "/pt/cliente/endereco?voltar=carrinho",
   );
   await expect(page.getByRole("button", { name: "Gerar pedido" })).toBeDisabled();
+});
+
+test("carrinho mostra o endereço e Alterar volta ao carrinho com o endereço novo", async ({ page }) => {
+  await cenario(page);
+  const entrega = page.getByTestId("entregar-em");
+  await expect(entrega).toContainText("Entregar em");
+  await expect(entrega).toContainText("Av. Paulista, 1000");
+  await expect(entrega).toContainText("Bela Vista — São Paulo/SP");
+  await expect(entrega).toContainText("CEP 01310-100");
+
+  await entrega.getByRole("link", { name: "Alterar" }).click();
+  await expect(page).toHaveURL("/pt/cliente/endereco?voltar=carrinho");
+  await expect(page.getByText("Depois de salvar, você volta para o carrinho.")).toBeVisible();
+  await page.getByLabel("Número", { exact: true }).fill("2000");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+
+  await expect(page).toHaveURL("/pt/cliente/carrinho");
+  await expect(page.getByTestId("entregar-em")).toContainText("Av. Paulista, 2000");
+});
+
+test("?voltar com outro valor é ignorado: salvar fica na página de endereço", async ({ page }) => {
+  await cenario(page);
+  await page.goto("/pt/cliente/endereco?voltar=https://exemplo.com");
+  await expect(page.getByText("Depois de salvar, você volta para o carrinho.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Salvo", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/pt\/cliente\/endereco/);
 });

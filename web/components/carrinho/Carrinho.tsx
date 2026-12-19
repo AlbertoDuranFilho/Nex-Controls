@@ -65,9 +65,12 @@ export default function Carrinho({
   locale,
   inicial,
   miniaturas = {},
+  endereco = null,
 }: {
   locale: string;
   inicial: Simulacao;
+  /** Endereço de entrega da conta em linhas; null quando está incompleto. */
+  endereco?: string[] | null;
   /** Só exibição: imagem e slug por produto_id. */
   miniaturas?: Record<string, Miniatura>;
 }) {
@@ -197,9 +200,11 @@ export default function Carrinho({
   else if (c.situacao === "pior") msgCupom = t("cupomPior", { codigo: c.codigo ?? "" });
   else if (c.situacao === "invalido") msgCupom = mensagemCupom(c.motivo ?? "", c.valor_minimo, tr, locale);
 
-  const bloqueios = sim.bloqueios.filter((b) => b !== "carrinho_vazio");
+  const bloqueiosAtivos = sim.bloqueios.filter((b) => b !== "carrinho_vazio");
+  // "Sem endereço" aparece no quadro "Entregar em", não na lista; mas continua bloqueando o pedido.
+  const bloqueios = bloqueiosAtivos.filter((b) => b !== "sem_endereco");
   const obsLonga = observacao.length > LIMITE_OBSERVACAO;
-  const bloqueado = bloqueios.length > 0 || c.situacao === "invalido" || obsLonga;
+  const bloqueado = bloqueiosAtivos.length > 0 || c.situacao === "invalido" || obsLonga;
   const ocupado = pendente || enviando;
   const temAlerta = incerto || !!erro;
 
@@ -469,29 +474,42 @@ export default function Carrinho({
           <ul className="space-y-2 rounded-xl bg-marca-cinza-50 p-4 text-sm text-marca-preto">
             {bloqueios.map((b) => (
               <li key={b} className="flex items-start gap-2">
-                {b === "sem_endereco" ? (
-                  <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
-                ) : (
-                  <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-                )}
-                <span>
-                  {mensagemBloqueio(b, tr)}
-                  {b === "sem_endereco" && (
-                    <>
-                      {" "}
-                      <Link
-                        href={`/${locale}/cliente/endereco`}
-                        className="font-semibold underline underline-offset-2"
-                      >
-                        {t("cadastrarEndereco")}
-                      </Link>
-                    </>
-                  )}
-                </span>
+                <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span>{mensagemBloqueio(b, tr)}</span>
               </li>
             ))}
           </ul>
         )}
+
+        <section
+          data-testid="entregar-em"
+          aria-labelledby="titulo-entrega"
+          className={`rounded-xl border p-4 ${endereco ? "border-marca-cinza-200" : "border-dashed border-marca-cinza-300 bg-marca-cinza-50"}`}
+        >
+          <div className="mb-1.5 flex items-center justify-between gap-3">
+            <h3 id="titulo-entrega" className="flex items-center gap-2 text-sm font-semibold text-marca-preto">
+              <MapPin aria-hidden className="size-4" />
+              {t("entregarEm")}
+            </h3>
+            <Link
+              href={`/${locale}/cliente/endereco?voltar=carrinho`}
+              className="rounded text-[13px] font-semibold text-marca-preto underline underline-offset-[3px] focus-visible:ring-2 focus-visible:ring-marca-preto focus-visible:outline-none"
+            >
+              {endereco ? t("alterarEndereco") : t("cadastrarEndereco")}
+            </Link>
+          </div>
+          {endereco ? (
+            <p className="text-[13px] leading-relaxed text-marca-cinza-700">
+              {endereco.map((linha, i) => (
+                <span key={i} className="block">
+                  {linha}
+                </span>
+              ))}
+            </p>
+          ) : (
+            <p className="text-[13px] text-marca-cinza-700">{t("semEnderecoTexto")}</p>
+          )}
+        </section>
 
         <Botao
           onClick={gerar}

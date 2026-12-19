@@ -7,9 +7,24 @@ const mockProdutos = { linhas: [] as unknown[], erro: null as null | { message: 
 const mockRecarregarPerfil = jest.fn();
 const mockSessao = { valor: {} as Partial<ValorSessao> };
 
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn() }) }));
+const mockAtualizarContagem = jest.fn(async () => {});
+const mockQuantidades = new Map<string, number>();
+
+jest.mock("expo-router", () => {
+  const { useEffect } = jest.requireActual("react");
+  return {
+    useRouter: () => ({ push: jest.fn() }),
+    // Foco da aba = montar a tela (suficiente para o teste).
+    useFocusEffect: (cb: () => void) => useEffect(cb, [cb]),
+  };
+});
 jest.mock("@/lib/contagem-carrinho", () => ({
-  useContagemCarrinho: () => ({ contagem: 0, atualizarContagem: jest.fn(), definirContagem: jest.fn() }),
+  useContagemCarrinho: () => ({
+    contagem: 0,
+    atualizarContagem: mockAtualizarContagem,
+    definirContagem: jest.fn(),
+    quantidadeDe: (id: string) => mockQuantidades.get(id) ?? 0,
+  }),
 }));
 jest.mock("@/lib/sessao", () => ({ useSessao: () => mockSessao.valor }));
 jest.mock("@/lib/supabase", () => ({
@@ -63,6 +78,8 @@ function sessao(parcial: Partial<ValorSessao>) {
 }
 
 beforeEach(() => {
+  mockAtualizarContagem.mockClear();
+  mockQuantidades.clear();
   mockRpc.mockReset();
   mockRecarregarPerfil.mockReset();
   mockProdutos.erro = null;
@@ -191,5 +208,21 @@ describe("Catálogo", () => {
     mockProdutos.erro = null;
     await fireEvent.press(screen.getByText("Tentar novamente"));
     expect(await screen.findByText("Controle")).toBeTruthy();
+  });
+
+  it("lojista: marca o produto que já está no carrinho e relê o carrinho ao abrir a aba", async () => {
+    sessao({ papel: "lojista", lojistaAtivo: true, usuarioId: "u1" });
+    mockQuantidades.set("a", 4);
+    mockRpc.mockResolvedValue({
+      data: [
+        { produto_id: "a", preco_tabela: 100, preco_final: 100, desconto_percentual: 0 },
+        { produto_id: "b", preco_tabela: 50, preco_final: 50, desconto_percentual: 0 },
+      ],
+      error: null,
+    });
+    await render(<TelaCatalogo />);
+    expect(await screen.findByText("4 no carrinho")).toBeTruthy();
+    expect(screen.getAllByTestId("no-carrinho")).toHaveLength(1);
+    expect(mockAtualizarContagem).toHaveBeenCalled();
   });
 });

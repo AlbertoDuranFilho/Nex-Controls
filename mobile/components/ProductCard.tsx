@@ -61,7 +61,7 @@ function ProductCardBase({ produto, estado, onPress }: Props) {
       >
         <Miniatura url={produto.imagens[0]?.url} />
         <View style={estilos.info}>
-          <Text style={estilos.nome} numberOfLines={2} testID="nome-produto">
+          <Text style={estilos.nome} testID="nome-produto">
             {produto.nome}
           </Text>
           <View style={estilos.selos}>

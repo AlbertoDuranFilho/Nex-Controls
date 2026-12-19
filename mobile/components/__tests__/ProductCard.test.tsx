@@ -46,9 +46,9 @@ beforeEach(() => {
 });
 
 describe("ProductCard", () => {
-  it("mantém o layout: nome (2 linhas), código e descrição; abre o produto", async () => {
+  it("mantém o layout: nome inteiro (sem limite de linhas), código e descrição; abre o produto", async () => {
     const onPress = await renderizar({ tipo: "visitante" });
-    expect(screen.getByTestId("nome-produto").props.numberOfLines).toBe(2);
+    expect(screen.getByTestId("nome-produto").props.numberOfLines).toBeUndefined();
     expect(screen.getByText("NX-100")).toBeTruthy();
     expect(screen.getByText("Alcance de 50 m")).toBeTruthy();
     expect(screen.getByTestId("imagem-produto")).toBeTruthy();
